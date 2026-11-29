@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-22T19:45:55+09:00",
+ "updated": "2026-11-29T19:46:56+09:00",
  "days": {
   "2026-11-20": {
    "advice": "지친 날엔 목표를 줄이고\n루틴은 지키자",
@@ -254,6 +254,111 @@
      "en": "Is it okay if I bring a friend?",
      "ko": "친구 한 명 데려가도 괜찮아요?",
      "alt": "Should I bring anything?"
+    }
+   }
+  },
+  "2026-12-07": {
+   "advice": "월요일엔 속도보다\n방향을 먼저 잡자",
+   "eng": {
+    "c": {
+     "en": "Please hang your coat on the hook.",
+     "ko": "외투는 옷걸이에 걸어요.",
+     "alt": "Put your bag in your cubby."
+    },
+    "l": {
+     "en": "Do you have any vegetarian options?",
+     "ko": "채식 메뉴 있어요?",
+     "alt": "Is this dish spicy?"
+    }
+   }
+  },
+  "2026-12-08": {
+   "advice": "부탁을 거절해도\n관계는 무너지지 않는다",
+   "eng": {
+    "c": {
+     "en": "Turn to the person next to you and share.",
+     "ko": "옆 친구 쪽으로 돌아앉아 이야기 나눠요.",
+     "alt": "Tell your neighbor what you think."
+    },
+    "l": {
+     "en": "Do you know a good place to watch the sunset?",
+     "ko": "노을 보기 좋은 곳 알아요?",
+     "alt": "What's worth seeing around here?"
+    }
+   }
+  },
+  "2026-12-09": {
+   "advice": "할 일이 많을수록\n순서부터 정하자",
+   "eng": {
+    "c": {
+     "en": "Erase gently so the paper doesn't tear.",
+     "ko": "종이 안 찢어지게 살살 지워요.",
+     "alt": "Erase it and write it again neatly."
+    },
+    "l": {
+     "en": "How long have you lived here?",
+     "ko": "여기 산 지 얼마나 됐어요?",
+     "alt": "Are you from around here?"
+    }
+   }
+  },
+  "2026-12-10": {
+   "advice": "추운 아침일수록\n따뜻한 말을 먼저 건네자",
+   "eng": {
+    "c": {
+     "en": "Let's count down from ten together.",
+     "ko": "다 같이 열부터 거꾸로 세어 봐요.",
+     "alt": "Let's count to three together."
+    },
+    "l": {
+     "en": "Is there Wi-Fi here?",
+     "ko": "여기 와이파이 돼요?",
+     "alt": "What's the Wi-Fi password?"
+    }
+   }
+  },
+  "2026-12-11": {
+   "advice": "한 주를 버틴 나에게\n오늘 저녁은 느긋하게",
+   "eng": {
+    "c": {
+     "en": "Who remembers the rules for this game?",
+     "ko": "이 게임 규칙 기억하는 사람?",
+     "alt": "Let's go over the rules first."
+    },
+    "l": {
+     "en": "Can I switch to a window seat?",
+     "ko": "창가 자리로 바꿀 수 있을까요?",
+     "alt": "Could I get an aisle seat?"
+    }
+   }
+  },
+  "2026-12-12": {
+   "advice": "주말 오전 한 시간은\n나를 위해 비워 두자",
+   "eng": {
+    "c": {
+     "en": "Make sure your name is on your artwork.",
+     "ko": "그림에 이름 썼는지 확인해요.",
+     "alt": "Don't forget to sign your drawing."
+    },
+    "l": {
+     "en": "What time does the last train leave?",
+     "ko": "막차는 몇 시에 있어요?",
+     "alt": "When's the next train?"
+    }
+   }
+  },
+  "2026-12-13": {
+   "advice": "내일 입을 옷은\n오늘 밤에 골라 두자",
+   "eng": {
+    "c": {
+     "en": "Please keep your hands to yourself.",
+     "ko": "친구 몸에 손대지 않아요.",
+     "alt": "Give your friend some space."
+    },
+    "l": {
+     "en": "I think I'm going to call it a night.",
+     "ko": "저는 이만 들어가 볼게요.",
+     "alt": "It's getting late. I should head home."
     }
    }
   }
