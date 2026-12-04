@@ -32,7 +32,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
                 if (!Reminders.isSettled(ctx, id)) {
                     Reminders.showMission(ctx, id, nag)
-                    if (nag < Reminders.MAX_NAGS) Reminders.scheduleNag(ctx, id, nag + 1)
+                    if (Reminders.isMust(ctx, id)) Reminders.scheduleMustNag(ctx, id, nag + 1)
+                    else if (nag < Reminders.MAX_NAGS) Reminders.scheduleNag(ctx, id, nag + 1)
                 }
                 // 내일 같은 시간 알림 예약
                 if (nag == 0) Reminders.scheduleAll(ctx)
@@ -56,6 +57,10 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
                 Reminders.refreshBlockNotifications(ctx)
                 MissionWidget.updateAll(ctx)
+            }
+            Reminders.ACTION_REPOST -> {
+                // 꼭 할 일 알림을 밀어서 지웠을 때: 아직 안 했으면 조용히 다시 띄움
+                Reminders.repostMust(ctx, id, intent.getIntExtra(Reminders.EXTRA_NAG, 0))
             }
             Reminders.ACTION_SNOOZE -> {
                 // 직접 미룬 건 횟수에 세지 않고 10분 뒤 다시 알려 줘요

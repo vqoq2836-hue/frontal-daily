@@ -1402,6 +1402,8 @@ function dayTasks(d){
   return out.sort((a,b)=>(toMin(a.time)||0)-(toMin(b.time)||0));
 }
 /* 점수 무게: 핵심 미션은 조금 1 · 제대로 3, 밤 영어는 1 · 2, 나머지 1 */
+/* 꼭 할 일: 밤 영어·필사 — 체크할 때까지 알림이 남고 30분마다 다시 울림 (2026-12-04) */
+const isMust = t => t.id==="t_eng" || t.id==="journal" || !!(t.core&&t.core.id==="journal");
 /* '오늘 할 일 적기'(plan)는 점수 없음 (2026-12-04) */
 const NOPTS = new Set(["plan"]);
 const lvlPts = (t,lvl) => !lvl || NOPTS.has(t.id) ? 0 : (t.core && t.id!=="newday") ? (lvl>=2?3:1) : t.id==="t_eng" ? (lvl>=2?2:1) : 1;
@@ -1449,7 +1451,7 @@ function nativeSync(){
     Object.entries(v.done||{}).forEach(([k,x])=>{ if(x&&x.lvl) done[k]=x.lvl; });
     const skip=md.skip.slice(); Object.entries(v.done||{}).forEach(([k,x])=>{ if(x&&x.skipped&&!x.lvl) skip.push(k); });
     const snz={}; Object.entries(v.snooze||{}).forEach(([k,t])=>{ if(t>Date.now()) snz[k]=t; });
-    const toItem=t=>({id:t.id, title:t.title, time:t.time, days:t.days||null, cond:t.cond||null, block:"b:"+t.block, blockTitle:t.blockTitle, start:t.start, end:t.end, two:!!(t.core&&maxOf(t)>=2), pts:maxOf(t), cue:t.core?t.core.cue:t.blockTitle, mini:t.core?t.core.mini:"", full:t.core?t.core.full:""});
+    const toItem=t=>({id:t.id, title:t.title, time:t.time, days:t.days||null, cond:t.cond||null, block:"b:"+t.block, blockTitle:t.blockTitle, start:t.start, end:t.end, two:!!(t.core&&maxOf(t)>=2), pts:maxOf(t), must:isMust(t), cue:t.core?t.core.cue:t.blockTitle, mini:t.core?t.core.mini:"", full:t.core?t.core.full:""});
     const items=dayTasks(d).map(toItem);
     const byType={}; Object.keys(DAYTYPES).forEach(type=>{ const seen=new Set(), arr=[]; blocksFor(type).forEach(b=>b.tasks.forEach(t=>{ const ti=taskInfo(t); if(!ti||seen.has(ti.id)) return; seen.add(ti.id); arr.push(toItem(Object.assign(ti,{block:b.id, blockTitle:b.title, start:b.start, end:b.end}))); })); byType[type]=arr; });
     NATIVE.syncState(JSON.stringify({date:d, done, skip, snoozed:snz, score:score(d), goal:goal(d), steps:v.steps, sleepH:v.sleepH, missions:[], items, itemsByType:byType, vibrate:vibrateSetting(), todos:(v.todos||[]).map(x=>({id:x.id, text:x.text, done:!!x.done, top:!!x.top})), todoBoard:(S.settings||{}).todoBoard!==false, lockWallpaper:(S.settings||{}).lockWallpaper!==false, advice:ADVICE, adviceByDate:feedAdviceMap(), maxPts:maxPts(d), lockEng:lockEngOf(d), widgetEng:todayEngOf(d), money:moneyWidgetOf(), todoTimes:["12:15","16:45","21:00"]}));

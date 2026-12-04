@@ -34,6 +34,10 @@ object Reminders {
     const val ACTION_DONE = "com.bumki.frontal.DONE"
     const val ACTION_SNOOZE = "com.bumki.frontal.SNOOZE"
     const val ACTION_SKIP = "com.bumki.frontal.SKIP"
+    const val ACTION_REPOST = "com.bumki.frontal.REPOST"
+    /** '꼭 할 일'(밤 영어·필사): 체크할 때까지 이 간격으로 계속 다시 울리고, 밀어서 지워도 다시 떠요 */
+    const val MUST_MINUTES = 30L
+    val MUST_UNTIL: LocalTime = LocalTime.of(23, 40)
     const val EXTRA_ID = "id"
     const val EXTRA_NAG = "nag"
     const val EXTRA_LVL = "lvl"
@@ -554,11 +558,81 @@ object Reminders {
 
     /** 할 일 하나 알림: 체크·미루기·넘기기 전까지 알림창 맨 위에 남아 있어요. */
     /** 같은 시각에 잡힌, 아직 안 끝난 할 일들 (목록 순서). 2개 이상이면 알림 하나로 묶어 보여 줌 */
+    fun isMust(ctx: Context, id: String): Boolean = item(ctx, id)?.optBoolean("must") == true
+
     fun siblings(ctx: Context, id: String): List<JSONObject> {
         val me = item(ctx, id) ?: return emptyList()
+        if (me.optBoolean("must")) return emptyList()   // 꼭 할 일은 묶지 않고 따로 띄움
         val t = me.optString("time")
         if (t.isEmpty()) return emptyList()
-        return items(ctx).filter { x -> x.optString("time") == t && !isItemSettled(ctx, x.optString("id")) }
+        return items(ctx).filter { x -> x.optString("time") == t && !x.optBoolean("must") && !isItemSettled(ctx, x.optString("id")) }
+    }
+
+    /** 꼭 할 일: 아직 안 했고 마감(23:40) 전이면 30분 뒤 다시 */
+    fun scheduleMustNag(ctx: Context, id: String, nag: Int) {
+        if (LocalTime.now().plusMinutes(MUST_MINUTES).isAfter(MUST_UNTIL)) return
+        scheduleNag(ctx, id, nag, MUST_MINUTES)
+    }
+
+    /** 앱에서 체크한 꼭 할 일은 알림을 바로 치움 */
+    fun dismissSettledMust(ctx: Context) {
+        for (x in items(ctx)) {
+            val id = x.optString("id")
+            if (x.optBoolean("must") && isItemSettled(ctx, id)) { cancelNag(ctx, id); dismiss(ctx, id) }
+        }
+    }
+
+    /** 꼭 할 일 알림: 넘기기 없음, 밀어서 지우면 다시 뜸 */
+    private fun showMust(ctx: Context, it: JSONObject, nag: Int, quiet: Boolean) {
+        val id = it.optString("id")
+        val title = it.optString("title")
+        val time = it.optString("time")
+        val head = if (nag == 0) "$time · 오늘 꼭 · $title" else "아직 안 했어요 · $title"
+        val mini = it.optString("mini"); val full = it.optString("full")
+        val body = (if (nag == 0) "오늘 꼭 하기로 한 일이에요. 끝내기 전까지 알림이 남아 있어요."
+            else "딱 ${if (mini.isNotEmpty()) mini else "5분"}만이라도 해요. 체크하면 알림이 사라져요.") +
+            (if (full.isNotEmpty()) "\n제대로: $full" else "")
+        val open = PendingIntent.getActivity(
+            ctx, notificationId(id),
+            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val base = notificationId(id) * 4
+        val repost = PendingIntent.getBroadcast(
+            ctx, base + 0,
+            Intent(ctx, AlarmReceiver::class.java).setAction(ACTION_REPOST).putExtra(EXTRA_ID, id).putExtra(EXTRA_NAG, nag),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = NotificationCompat.Builder(ctx, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(head)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(open)
+            .setDeleteIntent(repost)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(quiet)
+            .addAction(0, "조금만 했어요", actionIntent(ctx, ACTION_DONE, id, 1, base + 1))
+            .addAction(0, "제대로 했어요", actionIntent(ctx, ACTION_DONE, id, 2, base + 2))
+            .addAction(0, "${NAG_MINUTES}분 뒤", actionIntent(ctx, ACTION_SNOOZE, id, nag, base + 3))
+            .build()
+        try {
+            NotificationManagerCompat.from(ctx).notify(notificationId(id), n)
+        } catch (_: SecurityException) { }
+        if (!quiet) buzz(ctx)
+    }
+
+    /** 밀어서 지운 꼭 할 일 알림을 조용히 다시 띄움 */
+    fun repostMust(ctx: Context, id: String, nag: Int) {
+        if (!canNotify(ctx)) return
+        val it = item(ctx, id) ?: return
+        if (!it.optBoolean("must") || isItemSettled(ctx, id)) return
+        if (LocalTime.now().isAfter(MUST_UNTIL)) return
+        showMust(ctx, it, nag, true)
     }
 
     private fun showGroup(ctx: Context, group: List<JSONObject>, nag: Int) {
@@ -596,6 +670,7 @@ object Reminders {
     }
 
     private fun showItem(ctx: Context, it: JSONObject, nag: Int) {
+        if (it.optBoolean("must")) { showMust(ctx, it, nag, false); return }
         val id = it.optString("id")
         val sib = siblings(ctx, id)
         if (sib.size > 1) { showGroup(ctx, sib, nag); return }

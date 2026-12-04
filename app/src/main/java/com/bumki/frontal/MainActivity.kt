@@ -306,6 +306,7 @@ class MainActivity : ComponentActivity() {
             // 알람 예약에서 문제가 나도 잠금화면 할 일과 위젯은 꼭 갱신되도록 따로 처리
             runCatching { Reminders.scheduleAll(this@MainActivity) }
             runCatching { Reminders.updateBoard(this@MainActivity) }
+            runCatching { Reminders.dismissSettledMust(this@MainActivity) }
             runCatching { MissionWidget.updateAll(this@MainActivity) }
             runCatching { MoneyEngWidget.updateAll(this@MainActivity) }
         }
