@@ -665,8 +665,8 @@ const MISSIONS = [
    why:"잠이 부족한 날은 감정을 누르는 전두엽의 힘이 약해져요. 매일 숫자로 보면 늦게 자는 습관이 눈에 들어와요.",
    how:["일어나자마자 물 한 컵을 마셔요.","삼성헬스 수면 기록이 자동으로 들어왔는지 확인해요.","7시간이 안 됐다면 오늘 밤 취침 시각을 30분 당기기로 정해요."],
    tip:"수면이 6시간 미만인 날은 ‘바쁜 날 모드’로 바꾸고 목표를 낮추세요."},
-  {id:"plan", title:"오늘 할 일 적기", pillar:"계획", kind:"plan", time:"07:35",
-   cue:"도시락 챙기고 나서", full:"할 일 3개 이상 적고 1순위 고르기", mini:"할 일 1개라도 적기",
+  {id:"plan", title:"오늘 할 일 적기", pillar:"계획", kind:"plan", time:"08:40",
+   cue:"학교에 도착해 자리에 앉으면", full:"할 일 3개 이상 적고 1순위 고르기", mini:"할 일 1개라도 적기",
    why:"오늘 할 일을 정하고 우선순위를 고르는 게 바로 전두엽의 핵심 기능이에요. 머릿속에 들고 다니던 일을 적어 두면 '잊으면 어쩌지' 하는 긴장이 줄어요.",
    how:["오늘 꼭 끝낼 일을 적어요(학교·부업·나 자신).","가장 중요한 하나에 별(★)을 눌러요.","남은 일은 점심·퇴근·저녁에 알림으로 다시 알려 줘요. 끝내면 체크해요."],
    tip:"완벽한 목록보다 오늘 할 3가지가 중요해요. 2분이면 충분해요."},
@@ -1349,19 +1349,19 @@ const C = (core,time) => ({core, time});
 const T = (id,title,time) => ({id, title, time});
 const DEFAULT_BLOCKS = {
   weekday:[
-    {id:"wake", title:"아침 시작", start:"07:00", end:"08:10", tasks:[T("t_bed","이부자리 개고 창문 열기","07:00"), T("t_water","물 한 잔 마시며 크레아틴 먹기","07:04"), C("sleep","07:06"), T("t_lunch","점심 도시락 챙기기","07:15"), C("plan","07:35"), T("t_pack","폰·시계·가방·차키·영양제 챙기기","07:50"), {id:"t_nospend_am", title:"오늘은 무지출 데이 · 카드 쓰지 않기", time:"08:00", cond:"nospend"}]},
-    {id:"work", title:"근무 시간 · 디지털 디톡스", start:"08:10", end:"16:40", tasks:[T("t_jail","폰 끄기","08:45"), C("detox","12:10"), T("t_walk","점심 먹고 10분 걷기","12:30"), T("t_work","오후 업무 시작 · 할 일 처리","14:00")]},
+    {id:"wake", title:"아침 시작", start:"07:00", end:"08:10", tasks:[T("t_bed","이부자리 개고 창문 열기","07:00"), T("t_water","물 한 잔 마시며 크레아틴 먹기","07:04"), C("sleep","07:06"), T("t_pack","폰·시계·가방·차키·영양제 챙기기","07:50"), {id:"t_nospend_am", title:"오늘은 무지출 데이 · 카드 쓰지 않기", time:"08:00", cond:"nospend"}]},
+    {id:"work", title:"근무 시간", start:"08:10", end:"16:40", tasks:[C("plan","08:40"), T("t_walk","운동 · 점심 먹고 10분 걷기","12:20")]},
     {id:"after", title:"퇴근 후 · 운동", start:"16:40", end:"18:30", tasks:[C("move","17:00")]},
-    {id:"home", title:"집 · 저녁", start:"18:30", end:"20:00", tasks:[{id:"t_dinner", title:"집에 와서 저녁 먹기", time:"18:40", cond:"spend"}, {id:"t_nospend", title:"무지출 데이 · 사 둔 재료로 집밥", time:"18:40", cond:"nospend"}, T("t_dishes","설거지","19:10")]},
+    {id:"home", title:"집 · 저녁", start:"18:30", end:"20:00", tasks:[T("t_dishes","설거지","19:10")]},
     {id:"side", title:"쉼 · 편집 알바", start:"20:00", end:"21:30", tasks:[{id:"t_money", title:"가계부 정리 · 한 주 돌아보기", time:"19:50", days:[5]}, C("focus","20:00")]},
-    {id:"night", title:"자기 전", start:"21:30", end:"23:15", tasks:[T("t_nosns","쇼츠·SNS 그만 보기","21:30"), C("steps","21:50"), T("t_tidy","10분 정리·청소","22:05"), T("t_shower","샤워하기","22:20"), T("t_eng","밤 영어 10분 · 교실·일상 문장","22:30"), {core:"journal", time:"22:40", title:"필사 + 하루 소감"}, T("t_warm","여자친구에게 따뜻한 한마디","22:40"), T("t_book","자기 전 책 10분","22:50"), T("t_think","사색 시간 · 폰 없이 생각 정리","23:00"), T("t_sleep","불 끄고 눕기","23:05"), C("phone","23:10")]}
+    {id:"night", title:"자기 전", start:"21:30", end:"23:15", tasks:[T("t_eng","밤 영어 10분 · 교실·일상 문장","22:30"), {core:"journal", time:"22:40", title:"필사 + 하루 소감"}, T("t_book","자기 전 책 10분","22:50")]}
   ],
   weekend:[
     {id:"wake", title:"아침 시작", start:"07:00", end:"09:00", tasks:[T("t_bed","이부자리 개고 창문 열기","07:00"), T("t_water","물 한 잔 마시며 크레아틴 먹기","07:03"), C("sleep","07:05"), {id:"t_body", title:"몸무게·눈바디 기록", time:"07:10", days:[6]}, C("plan","08:00")]},
     {id:"am", title:"오전", start:"09:00", end:"12:00", tasks:[C("move","09:30"), T("t_laundry","빨래 돌리기","11:00")]},
-    {id:"pm", title:"오후", start:"12:00", end:"18:00", tasks:[C("newday","13:00"), T("t_clean","대청소 20분","15:00"), T("t_market","장보기","16:00"), T("t_mealprep","다음 주 도시락 준비","17:00")]},
+    {id:"pm", title:"오후", start:"12:00", end:"18:00", tasks:[C("newday","13:00"), T("t_clean","대청소 20분","15:00"), T("t_market","장보기","16:00")]},
     {id:"eve", title:"저녁", start:"18:00", end:"21:00", tasks:[T("t_thanks","고마운 사람에게 연락하기","19:00"), C("focus","19:30"), C("steps","20:50")]},
-    {id:"night", title:"자기 전", start:"21:00", end:"23:30", tasks:[T("t_dishes","설거지","21:00"), T("t_eng","밤 영어 10분 · 교실·일상 문장","21:20"), {core:"journal", time:"21:40", title:"필사 + 하루 소감"}, T("t_week","다음 주 일정 훑어보기","22:00"), T("t_warm","여자친구에게 따뜻한 한마디","22:05"), T("t_think","사색 시간 · 폰 없이 생각 정리","22:08"), T("t_book","자기 전 책 10분","22:10"), C("phone","22:20"), T("t_sleep","불 끄고 눕기","23:00")]}
+    {id:"night", title:"자기 전", start:"21:00", end:"23:30", tasks:[T("t_eng","밤 영어 10분 · 교실·일상 문장","21:20"), {core:"journal", time:"21:40", title:"필사 + 하루 소감"}, T("t_book","자기 전 책 10분","22:10")]}
   ]
 };
 const NEWDAY_MISSION = {id:"newday", title:"오늘의 새로운 루틴", pillar:"새로움", kind:"newday", time:"12:50",
@@ -3014,6 +3014,24 @@ async function boot(){
         if(b.end && toMin(b.end)!=null){ const last=Math.max(...b.tasks.map(t=>toMin(taskInfo(t)&&taskInfo(t).time)||0)); if(last>=toMin(b.end)) b.end=hm(last+5); }
         b.tasks.sort((a,c)=>(toMin(taskInfo(a)&&taskInfo(a).time)||0)-(toMin(taskInfo(c)&&taskInfo(c).time)||0)); }));
       S.settings.v20=true; try{ await setDoc("meta/settings",S.settings); }catch(e){} }
+    if(!S.settings.v21){ /* 2026-12-04 할 일 줄이기: 할 일 적기 08:40, 근무 중엔 12:20 운동만, 식사·폰 끄기 빼고, 밤엔 영어·필사·책만 */
+      const B=S.settings.blocks||{};
+      const isCore=(t,c)=>t&&t.core===c, isId=(t,i)=>t&&t.id===i;
+      const wk=B.weekday||[];
+      const dropWk=new Set(["t_lunch","t_jail","t_work","t_dinner","t_nospend"]);
+      let planT=null;
+      wk.forEach(b=>{ b.tasks=(b.tasks||[]).filter(t=>{
+        if(isCore(t,"plan")){ planT=t; return false; }
+        if(t&&dropWk.has(t.id)) return false; if(isCore(t,"detox")) return false; return true; }); });
+      const work=wk.find(b=>b.id==="work");
+      if(work){ work.title="근무 시간"; if(!planT) planT={core:"plan"}; planT.time="08:40"; work.tasks.unshift(planT);
+        const w=work.tasks.find(t=>isId(t,"t_walk")); if(w){ w.time="12:20"; w.title="운동 · 점심 먹고 10분 걷기"; } }
+      else if(planT){ const wake=wk.find(b=>b.id==="wake"); if(wake){ planT.time="08:40"; wake.tasks.push(planT); } }
+      const keepNight=t=>t&&(t.id==="t_eng"||t.id==="t_book"||t.core==="journal");
+      ["weekday","weekend"].forEach(type=>{ const n=(B[type]||[]).find(b=>b.id==="night"); if(n) n.tasks=(n.tasks||[]).filter(keepNight); });
+      (B.weekend||[]).forEach(b=>{ b.tasks=(b.tasks||[]).filter(t=>!isId(t,"t_mealprep")); });
+      ["weekday","weekend"].forEach(type=>(B[type]||[]).forEach(b=>b.tasks.sort((a,c)=>(toMin(taskInfo(a)&&taskInfo(a).time)||0)-(toMin(taskInfo(c)&&taskInfo(c).time)||0))));
+      S.settings.v21=true; try{ await setDoc("meta/settings",S.settings); }catch(e){} }
     S.days = await loadDays(addDays(today(),-100));
     const wks=[isoWeek(today()), isoWeek(addDays(today(),-7))];
     for(const w of wks){ const v=await getDoc("weeks/"+w); if(v) S.weeks[w]=v; }
