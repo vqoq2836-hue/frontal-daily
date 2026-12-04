@@ -158,8 +158,10 @@ object Reminders {
             if ((done?.optInt(id, 0) ?: 0) == 0) {
                 // 앱과 같은 점수 무게: 핵심 미션 조금 1 · 제대로 3, 밤 영어 1 · 2, 나머지 1
                 val lvl = p.optInt("lvl", 0)
-                val two = its.firstOrNull { it.optString("id") == id }?.optBoolean("two") ?: false
-                score += when { lvl <= 0 -> 0; two -> if (lvl >= 2) 3 else 1; id == "t_eng" -> minOf(lvl, 2); else -> 1 }
+                val it0 = its.firstOrNull { it.optString("id") == id }
+                val two = it0?.optBoolean("two") ?: false
+                val noPts = it0 != null && it0.has("pts") && it0.optInt("pts", 1) == 0
+                score += when { lvl <= 0 || noPts -> 0; two -> if (lvl >= 2) 3 else 1; id == "t_eng" -> minOf(lvl, 2); else -> 1 }
             }
             counted.add(id)
         }

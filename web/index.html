@@ -196,6 +196,7 @@ details.how .tip{margin-top:8px;font-size:13px;color:var(--warn)}
 .todo-add{display:grid;grid-template-columns:1fr auto;gap:8px}
 .todo-card .chk{padding:6px 0;font-size:15px;flex:1;min-width:0}
 .todo-line{display:flex;align-items:center;gap:6px}
+.todo-age{display:inline-block;margin-left:4px;padding:0 6px;border:1.4px solid var(--ink,#1F2A3A);border-radius:8px;background:#FFD6C9;font-size:11px;font-weight:700;line-height:17px;vertical-align:1px;text-decoration:none}
 .vc .vc-f{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted)}
 .vc .vc-f input,.vc .vc-f select,.vc .vc-raw input{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
 .vc .vc-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1401,7 +1402,9 @@ function dayTasks(d){
   return out.sort((a,b)=>(toMin(a.time)||0)-(toMin(b.time)||0));
 }
 /* 점수 무게: 핵심 미션은 조금 1 · 제대로 3, 밤 영어는 1 · 2, 나머지 1 */
-const lvlPts = (t,lvl) => !lvl ? 0 : (t.core && t.id!=="newday") ? (lvl>=2?3:1) : t.id==="t_eng" ? (lvl>=2?2:1) : 1;
+/* '오늘 할 일 적기'(plan)는 점수 없음 (2026-12-04) */
+const NOPTS = new Set(["plan"]);
+const lvlPts = (t,lvl) => !lvl || NOPTS.has(t.id) ? 0 : (t.core && t.id!=="newday") ? (lvl>=2?3:1) : t.id==="t_eng" ? (lvl>=2?2:1) : 1;
 const maxOf = t => lvlPts(t,2);
 function score(d){ const v=S.days[d]; if(!v) return 0; return dayTasks(d).reduce((a,t)=>{ const x=v.done[t.id]; return a+lvlPts(t, x&&x.lvl||0); },0); }
 function maxPts(d){ return dayTasks(d).reduce((a,t)=>a+maxOf(t),0); }
@@ -1446,7 +1449,7 @@ function nativeSync(){
     Object.entries(v.done||{}).forEach(([k,x])=>{ if(x&&x.lvl) done[k]=x.lvl; });
     const skip=md.skip.slice(); Object.entries(v.done||{}).forEach(([k,x])=>{ if(x&&x.skipped&&!x.lvl) skip.push(k); });
     const snz={}; Object.entries(v.snooze||{}).forEach(([k,t])=>{ if(t>Date.now()) snz[k]=t; });
-    const toItem=t=>({id:t.id, title:t.title, time:t.time, days:t.days||null, cond:t.cond||null, block:"b:"+t.block, blockTitle:t.blockTitle, start:t.start, end:t.end, two:!!(t.core&&maxOf(t)>=2), cue:t.core?t.core.cue:t.blockTitle, mini:t.core?t.core.mini:"", full:t.core?t.core.full:""});
+    const toItem=t=>({id:t.id, title:t.title, time:t.time, days:t.days||null, cond:t.cond||null, block:"b:"+t.block, blockTitle:t.blockTitle, start:t.start, end:t.end, two:!!(t.core&&maxOf(t)>=2), pts:maxOf(t), cue:t.core?t.core.cue:t.blockTitle, mini:t.core?t.core.mini:"", full:t.core?t.core.full:""});
     const items=dayTasks(d).map(toItem);
     const byType={}; Object.keys(DAYTYPES).forEach(type=>{ const seen=new Set(), arr=[]; blocksFor(type).forEach(b=>b.tasks.forEach(t=>{ const ti=taskInfo(t); if(!ti||seen.has(ti.id)) return; seen.add(ti.id); arr.push(toItem(Object.assign(ti,{block:b.id, blockTitle:b.title, start:b.start, end:b.end}))); })); byType[type]=arr; });
     NATIVE.syncState(JSON.stringify({date:d, done, skip, snoozed:snz, score:score(d), goal:goal(d), steps:v.steps, sleepH:v.sleepH, missions:[], items, itemsByType:byType, vibrate:vibrateSetting(), todos:(v.todos||[]).map(x=>({id:x.id, text:x.text, done:!!x.done, top:!!x.top})), todoBoard:(S.settings||{}).todoBoard!==false, lockWallpaper:(S.settings||{}).lockWallpaper!==false, advice:ADVICE, adviceByDate:feedAdviceMap(), maxPts:maxPts(d), lockEng:lockEngOf(d), widgetEng:todayEngOf(d), money:moneyWidgetOf(), todoTimes:["12:15","16:45","21:00"]}));
@@ -1483,13 +1486,27 @@ function boardPanel(){
 }
 
 function vibrateSetting(){ const vb=(S.settings&&S.settings.vibrate)||{}; return {weekday: vb.weekday!==false, weekend: !!vb.weekend}; }
+/* 체크하지 않은 할 일은 다음 날로 그대로 넘어가요 (지난 14일까지 살펴봄).
+   같은 id로 오늘에 옮기고, 원래 날에는 moved 표시만 남겨서 두 번 넘어가지 않게 해요. */
+function carryTodos(){
+  const d=today(); if(S.todoCarried===d) return 0; S.todoCarried=d;
+  const v=day(d); v.todos=v.todos||[]; let n=0;
+  for(let k=14;k>=1;k--){ const dd=addDays(d,-k), ov=S.days[dd]; if(!ov||!Array.isArray(ov.todos)) continue; let ch=false;
+    for(const x of ov.todos){ if(x.done||x.moved) continue;
+      if(!v.todos.some(y=>y.id===x.id)){ v.todos.unshift({id:x.id, text:x.text, done:false, top:false, from:x.from||dd}); n++; }
+      x.moved=d; ch=true; }
+    if(ch) saveDay(dd); }
+  if(n){ if(!v.todos.some(y=>y.top)){ const f=v.todos.find(y=>!y.done); if(f) f.top=true; } saveDay(d); setTimeout(()=>toast("어제까지 못 한 할 일 "+n+"개를 오늘로 옮겼어요"),900); }
+  return n;
+}
+function todoAge(x){ if(!x.from) return ""; const k=Math.round((parse(today())-parse(x.from))/864e5); return k<=0?"":k===1?"어제부터":(k+1)+"일째"; }
 function todoCard(v){
   const td=v.todos||[]; if(!td.length) return "";
   const left=td.filter(x=>!x.done).length;
   const sorted=[...td].sort((a,b)=>(a.done-b.done)||((b.top?1:0)-(a.top?1:0)));
   return `<section class="glass card todo-card"><div class="row" style="justify-content:space-between"><span class="eyebrow">아침에 적은 오늘 할 일</span><span class="small ${left?"warn-t":"muted"}">${left?left+"개 남았어요":"모두 끝!"}</span></div>
     ${NATIVE&&S.board&&left&&!S.board.active&&(S.settings||{}).todoBoard!==false&&(S.settings||{}).lockWallpaper===false?`<a class="small warn-t" href="#routine" data-board-go="1" style="display:block;margin:2px 0 4px">잠금화면에 아직 안 떠 있어요 · 눌러서 점검 ›</a>`:""}
-    ${sorted.map(x=>`<div class="todo-line"><button class="chk" data-todo-toggle="${x.id}" aria-pressed="${!!x.done}"><span class="box"></span><span class="${x.done?"muted":""}" style="${x.done?"text-decoration:line-through":""}">${x.top?"<b class=\"top-star\">★</b> ":""}${esc(x.text)}</span></button><button class="xbtn" data-todo-del="${x.id}" aria-label="${esc(x.text)} 지우기">×</button></div>`).join("")}
+    ${sorted.map(x=>`<div class="todo-line"><button class="chk" data-todo-toggle="${x.id}" aria-pressed="${!!x.done}"><span class="box"></span><span class="${x.done?"muted":""}" style="${x.done?"text-decoration:line-through":""}">${x.top?"<b class=\"top-star\">★</b> ":""}${esc(x.text)}${!x.done&&todoAge(x)?` <small class="todo-age">${todoAge(x)}</small>`:""}</span></button><button class="xbtn" data-todo-del="${x.id}" aria-label="${esc(x.text)} 지우기">×</button></div>`).join("")}
   </section>`;
 }
 /* ---------- 지금 화면 ---------- */
@@ -1517,9 +1534,9 @@ function heroBody(t,v){
     extra=`<button class="ghost" data-do="${t.id}" data-l="1">조금만 했어요<small>${esc(m.mini)} · +${pts(1)}점</small></button>`;
   } else if(m.kind==="plan"){
     const td=v.todos||[];
-    top=`<div class="todo-edit">${td.map(x=>`<div class="todo-row"><button class="star ${x.top?"on":""}" data-todo-top="${x.id}" aria-label="1순위로 표시" aria-pressed="${!!x.top}">★</button><span>${esc(x.text)}</span><button class="btn sm" data-todo-del="${x.id}">삭제</button></div>`).join("")}
+    top=`<div class="todo-edit">${td.map(x=>`<div class="todo-row"><button class="star ${x.top?"on":""}" data-todo-top="${x.id}" aria-label="1순위로 표시" aria-pressed="${!!x.top}">★</button><span>${esc(x.text)}${!x.done&&todoAge(x)?` <small class="todo-age">${todoAge(x)}</small>`:""}</span><button class="btn sm" data-todo-del="${x.id}">삭제</button></div>`).join("")}
       <div class="todo-add"><input type="text" id="todoIn" placeholder="오늘 할 일 (예: 4학년 학부모 문자 보내기)" enterkeyhint="done"><button class="btn primary" data-todo-add="1">추가</button></div></div>`;
-    main=`<button class="big" data-confirm="plan">다 적었어요<small>${td.length?td.length+"개 · ":""}3개 이상+★ +${pts(3)}점 · 1개 이상 +${pts(1)}점</small></button>`;
+    main=`<button class="big" data-confirm="plan">다 적었어요<small>${td.length?td.length+"개 · ":""}못 한 일은 내일로 넘어가요</small></button>`;
   } else if(m.kind==="breath"){
     main=`<button class="big" data-breath="180">3분 호흡 시작<small>끝나면 자동으로 +${pts(3)}점</small></button>`;
     extra=`<button class="ghost" data-breath="60">1분만<small>+${pts(1)}점</small></button>`;
@@ -1607,7 +1624,7 @@ function renderDay(){
     const bEarn=Math.round(its.reduce((a,t)=>a+earnedRaw(t),0)*100/M), bMax=Math.round(its.reduce((a,t)=>a+maxOf(t),0)*100/M);
     h+=`<section class="glass tl-block" data-blk="${esc(b.id)}"><div class="tl-h"><div class="tl-ht"><h3>${esc(b.title)}</h3><span class="small num">${esc(b.start)}–${esc(b.end)} · ${dn}/${its.length}</span><span class="tl-score"><b class="num">${bEarn}</b>/${bMax}점</span><span class="tl-pg" aria-hidden="true"><i style="width:${Math.round(dn/its.length*100)}%"></i></span></div>${blkArt(b.id)}</div><div class="tl-body">
     ${its.map(t=>{ const x=v.done[t.id]; const c=x&&x.lvl===2?"s2":x&&x.lvl===1?"s1":x&&x.skipped?"sk":(f.t&&f.t.id===t.id?"cur":""); const lab=x&&x.lvl===2?"제대로":x&&x.lvl===1?(t.core?"조금":"완료"):x&&x.skipped?"넘김":snoozed(v,t.id)?"미룸":""; return `<button class="tl-row ${c}" data-pick="${t.id}"><span class="t">${esc(t.time)}</span>${ricon(t,"xs")}<span class="n">${esc(t.title)}${t.core?`<span class="tag">핵심</span>`:""}</span><span class="lab">${(()=>{ const e=earnedRaw(t), pe=Math.round(e*100/M), pm=Math.round(maxOf(t)*100/M);
-      return `${lab?`<em>${lab}</em>`:""}<b class="pt ${e?"on":""}">${e?"+"+Math.max(1,pe):Math.max(1,pm)}점</b>`; })()}</span></button>`; }).join("")}
+      return `${lab?`<em>${lab}</em>`:""}${maxOf(t)?`<b class="pt ${e?"on":""}">${e?"+"+Math.max(1,pe):Math.max(1,pm)}점</b>`:""}`; })()}</span></button>`; }).join("")}
     </div></section>`;
   });
   const w=isoWeek(d), wk=S.weeks[w]||{};
@@ -1691,6 +1708,7 @@ function renderRoutine(){
 
 /* ---------- 렌더 & 이벤트 ---------- */
 function render(){
+  if(S.loaded) carryTodos();
   applySky();
   const app=document.getElementById("app"), t=S.tab;
   app.innerHTML = t==="history"?renderHistory()+renderWhy(): t==="money"?renderMoney(): t==="routine"?renderRoutine(): t==="day"?renderDay(): renderNow();
@@ -2629,7 +2647,7 @@ function applyPending(){
   if(!arr.length) return;
   const touched=new Set();
   arr.forEach(p=>{ if(!p||!p.id||!p.date) return; const v=day(p.date);
-    if(p.kind==="todo"){ const x=(v.todos||[]).find(y=>y.id===p.id); if(x) x.done=true; touched.add(p.date); return; } const cur=v.done[p.id]&&v.done[p.id].lvl||0; if(p.lvl>0 && p.lvl>cur) v.done[p.id]={lvl:p.lvl, at:p.at||Date.now()}; else if(!p.lvl && !cur) v.done[p.id]={lvl:0, skipped:true, at:p.at||Date.now()}; touched.add(p.date); });
+    if(p.kind==="todo"){ const x=(v.todos||[]).find(y=>y.id===p.id); if(x){ x.done=true; if(x.moved&&S.days[x.moved]){ const y=(S.days[x.moved].todos||[]).find(z=>z.id===p.id); if(y){ y.done=true; touched.add(x.moved); } } } touched.add(p.date); return; } const cur=v.done[p.id]&&v.done[p.id].lvl||0; if(p.lvl>0 && p.lvl>cur) v.done[p.id]={lvl:p.lvl, at:p.at||Date.now()}; else if(!p.lvl && !cur) v.done[p.id]={lvl:0, skipped:true, at:p.at||Date.now()}; touched.add(p.date); });
   touched.forEach(d=>saveDay(d));
   render(); toast("알림·잠금화면에서 체크한 "+arr.length+"개를 반영했어요");
 }
