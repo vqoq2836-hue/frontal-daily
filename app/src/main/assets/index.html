@@ -1357,11 +1357,7 @@ const DEFAULT_BLOCKS = {
     {id:"night", title:"자기 전", start:"21:30", end:"23:15", tasks:[T("t_eng","밤 영어 10분 · 교실·일상 문장","22:30"), {core:"journal", time:"22:40", title:"필사 + 하루 소감"}, T("t_book","자기 전 책 10분","22:50")]}
   ],
   weekend:[
-    {id:"wake", title:"아침 시작", start:"07:00", end:"09:00", tasks:[T("t_bed","이부자리 개고 창문 열기","07:00"), T("t_water","물 한 잔 마시며 크레아틴 먹기","07:03"), C("sleep","07:05"), {id:"t_body", title:"몸무게·눈바디 기록", time:"07:10", days:[6]}, C("plan","08:00")]},
-    {id:"am", title:"오전", start:"09:00", end:"12:00", tasks:[C("move","09:30"), T("t_laundry","빨래 돌리기","11:00")]},
-    {id:"pm", title:"오후", start:"12:00", end:"18:00", tasks:[C("newday","13:00"), T("t_clean","대청소 20분","15:00"), T("t_market","장보기","16:00")]},
-    {id:"eve", title:"저녁", start:"18:00", end:"21:00", tasks:[T("t_thanks","고마운 사람에게 연락하기","19:00"), C("focus","19:30"), C("steps","20:50")]},
-    {id:"night", title:"자기 전", start:"21:00", end:"23:30", tasks:[T("t_eng","밤 영어 10분 · 교실·일상 문장","21:20"), {core:"journal", time:"21:40", title:"필사 + 하루 소감"}, T("t_book","자기 전 책 10분","22:10")]}
+    {id:"wake", title:"주말", start:"07:00", end:"23:30", tasks:[C("plan","08:00")]}
   ]
 };
 const NEWDAY_MISSION = {id:"newday", title:"오늘의 새로운 루틴", pillar:"새로움", kind:"newday", time:"12:50",
@@ -3032,6 +3028,11 @@ async function boot(){
       (B.weekend||[]).forEach(b=>{ b.tasks=(b.tasks||[]).filter(t=>!isId(t,"t_mealprep")); });
       ["weekday","weekend"].forEach(type=>(B[type]||[]).forEach(b=>b.tasks.sort((a,c)=>(toMin(taskInfo(a)&&taskInfo(a).time)||0)-(toMin(taskInfo(c)&&taskInfo(c).time)||0))));
       S.settings.v21=true; try{ await setDoc("meta/settings",S.settings); }catch(e){} }
+    if(!S.settings.v22){ /* 2026-12-04 주말은 '오늘 할 일 적기'만 남김 */
+      const B=S.settings.blocks;
+      if(B&&Array.isArray(B.weekend)){ let planT=null; B.weekend.forEach(b=>(b.tasks||[]).forEach(t=>{ if(t&&t.core==="plan"&&!planT) planT=t; }));
+        B.weekend=[{id:"wake", title:"주말", start:"07:00", end:"23:30", tasks:[planT||{core:"plan", time:"08:00"}]}]; }
+      S.settings.v22=true; try{ await setDoc("meta/settings",S.settings); }catch(e){} }
     S.days = await loadDays(addDays(today(),-100));
     const wks=[isoWeek(today()), isoWeek(addDays(today(),-7))];
     for(const w of wks){ const v=await getDoc("weeks/"+w); if(v) S.weeks[w]=v; }
