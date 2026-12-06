@@ -1980,8 +1980,15 @@ const INCOME_CATS = [
   {id:"salary", name:"급여", icon:"💼", color:"#5DBB8A", kw:["급여","월급","교육청","교육지원청","보수","상여","성과"]},
   {id:"side",   name:"부업·사업", icon:"🎬", color:"#4FA3C7", kw:["앤드스튜디오","블링코","BLING","스마트스토어","네이버","편집","촬영","정산"]},
   {id:"refund", name:"환급·환불", icon:"↩️", color:"#9BC27A", kw:["환급","환불","취소","캐시백"]},
+  {id:"group",  name:"모임통장", icon:"👥", color:"#C79BD0", kw:["모임통장","회비"]},
   {id:"inetc",  name:"기타 수입", icon:"➕", color:"#88A0A8", kw:[]}
 ];
+/* 사람 이름처럼 보이는지: 한글 2~4자(가운데가 *로 가려져도), 가게·기관 낱말이 아니면 */
+const MONEY_ORG = /(은행|뱅크|카드|페이|교육|청|공단|공사|보험|증권|주식|회사|센터|스토어|마트|병원|약국|학교|정산|환급|급여|이자|캐시|포인트|스튜디오|쿠팡|네이버|카카오|토스)/;
+function moneyIsPerson(name){ const n=String(name||"").replace(/\s|님|입금|이체|송금|\(.*?\)/g,""); return /^[가-힣][가-힣*＊○]{1,3}$/.test(n) && !MONEY_ORG.test(n); }
+/* 택시(카카오T 등) 선결제·가승인과 그 환불은 빼고 최종 결제만 남김 */
+const TAXI_RE = /택시|TAXI|카카오\s*T\b|카카오T|카카오모빌리티|KAKAO\s*MOBILITY|우티|UT\s*택시|타다|마카롱|티머니\s*온다|온다택시/i;
+function moneyIsTaxi(t){ return TAXI_RE.test((t.merchant||"")+" "+(t.body||"")); }
 function catOf(id){ return MONEY_CATS.concat(INCOME_CATS).find(c=>c.id===id) || MONEY_CATS[MONEY_CATS.length-1]; }
 
 const FIN_SRC = /(KB국민|KB|국민|신한|삼성|현대|롯데|우리|하나|NH농협|농협|NH|BC|비씨|씨티|IBK|기업|카카오뱅크|카카오페이|토스뱅크|토스|케이뱅크|SC제일|부산|경남|대구|광주|전북|JB|수협|신협|새마을|MG|우체국|SBI|KDB|산업)(카드|은행|체크|뱅크)?/;
@@ -2050,7 +2057,7 @@ function parseFinSms(body, ts, addr){
     .replace(/(\d{1,2})[\/.-](\d{1,2})\s*(?:\([^)]\))?\s*(\d{1,2}):(\d{2})/g,"\n\u0001")
     .replace(/\d{2,6}-\*{2,}-?[\d*]*|\d{3,}\*+\d*|[\d*]{4,}/g," ")
     .replace(/\(\s*[\d*]{3,5}\s*\)|[\d]\*[\d]\*/g," ")
-    .replace(/[가-힣]\*[가-힣]{0,2}\s*님?/g," ")
+    .replace(isIn ? /$^/ : /[가-힣]\*[가-힣]{0,2}\s*님?/g," ")
     .replace(/일시불|할부\s*\d+\s*개월|\(\s*\d+\s*개월\s*\)|\d+개월|체크카드|체크|신용/g," ")
     .replace(/승인취소|승인|결제|취소|사용|매출|입금|출금|이체|지급|누적|잔액|원\b/g," ")
     .replace(/\[[^\]]*\]/g," ")
@@ -2078,6 +2085,7 @@ function guessCat(tx, rules){
   let best=null, bestLen=0;   /* 가장 길게 맞는 낱말이 이김: '하이마트'가 '마트'보다 우선 */
   for(const c of list) for(const k of c.kw){ const K=k.toUpperCase(); if(K.length>bestLen && hay.includes(K)){ best=c.id; bestLen=K.length; } }
   if(best) return best;
+  if(tx.type==="in" && moneyIsPerson(key)) return "group";
   if(tx.type==="out" && (tx.bank || /은행|뱅크/.test(tx.source||""))) return "transfer";
   return tx.type==="in" ? "inetc" : "etc";
 }
@@ -2130,6 +2138,25 @@ async function moneyLoad(){
     for(const x of (M.meta.review||[])) fix(x.tx);
     M.meta.dirv=2; moneySaveMeta();
     if(n) setTimeout(()=>toast("입금인데 지출로 적힌 "+n+"건을 수입으로 고쳤어요"),1500);
+  }
+  /* 2026-12-07 모임통장(사람 이름 입금) 분류 · 같은 입금 중복 정리 · 택시 선결제 정리 */
+  if((M.meta.grpv||1)<2){
+    let g=0, d=0;
+    for(const [ym,m] of Object.entries(M.months)){ let chg=false;
+      for(const t of m.tx){ if(t.type==="in" && t.auto && !t.userCat && (t.cat==="inetc"||t.cat==="group") && moneyIsPerson(t.merchant)){ if(t.cat!=="group"||!t.excluded){ t.cat="group"; t.excluded=true; g++; chg=true; } } }
+      const ins=m.tx.filter(t=>t.type==="in" && t.auto && !t.manual).sort((a,b)=>(a.ts||0)-(b.ts||0)); const gone=new Set();
+      for(let i=0;i<ins.length;i++){ const a=ins[i]; if(gone.has(a.id)) continue;
+        for(let j=i+1;j<ins.length;j++){ const b=ins[j]; if(gone.has(b.id)) continue; if((b.ts||0)-(a.ts||0)>15*60000) break;
+          if(a.amount!==b.amount) continue;
+          if(moneyIsPerson(a.merchant)&&moneyIsPerson(b.merchant)&&!moneySameMerch(a.merchant,b.merchant)) continue;
+          const keep=(b.userCat&&!a.userCat)||(moneyIsPerson(b.merchant)&&!moneyIsPerson(a.merchant))?b:a, drop=keep===a?b:a;
+          gone.add(drop.id); (M.meta.deleted=M.meta.deleted||[]).push(drop.id); d++; if(drop===a) break; } }
+      if(gone.size){ m.tx=m.tx.filter(t=>!gone.has(t.id)); chg=true; }
+      if(chg) moneySaveMonth(ym); }
+    for(const x of (M.meta.review||[])) if(x.tx&&x.tx.type==="in"&&moneyIsPerson(x.tx.merchant)&&(x.tx.cat==="inetc")){ x.tx.cat="group"; x.tx.excluded=true; }
+    moneyTaxiNet().forEach(moneySaveMonth);
+    M.meta.grpv=2; moneySaveMeta();
+    if(g||d) setTimeout(()=>toast((g?"모임통장 입금 "+g+"건을 통계에서 뺐어요":"")+(g&&d?" · ":"")+(d?"같은 입금 "+d+"건을 하나로 정리했어요":"")),3200);
   }
   /* 같은 결제가 카드 문자와 은행 앱 알림으로 두 번 들어간 기록 정리: 카드 쪽(가게 이름이 정확한 쪽)을 남기고, 고른 항목은 살림 */
   if((M.meta.dupv||1)<2){
@@ -2198,16 +2225,49 @@ function moneyJudge(s,p){
   return r;
 }
 /* 같은 결제인지: 금액·방향이 같고 15분 안, 그리고 (한쪽이 통장 출금이거나 가게 이름 앞 4글자가 겹침) */
-function moneySameMerch(a,b){ const m=(a||"").replace(/\s/g,""), tm=(b||"").replace(/\s/g,""); return !m || !tm || tm.includes(m.slice(0,4)) || m.includes(tm.slice(0,4)); }
+function moneySameMerch(a,b){
+  const norm=x=>String(x||"").replace(/\s|님|입금|이체|송금/g,""); const m=norm(a), tm=norm(b);
+  if(!m || !tm) return true;
+  if(/[*＊○]/.test(m+tm) && m.length===tm.length){ const re=x=>new RegExp("^"+x.replace(/[.+?^${}()|[\]\\]/g,"\\$&").replace(/[*＊○]/g,".")+"$"); if(re(m).test(tm)||re(tm).test(m)) return true; }
+  return tm.includes(m.slice(0,4)) || m.includes(tm.slice(0,4)); }
 function moneyDup(p){ /* 같은 결제가 문자·앱 알림·통장 출금으로 두 번 온 경우 (확인 대기 중인 것까지 봄) */
   const pool=moneyAllTx().concat((S.money.meta.review||[]).map(x=>x.tx));
   const near=pool.filter(t=>t.type===p.type && t.amount===p.amount && Math.abs((t.ts||0)-p.ts)<=15*60000);
   if(!near.length) return null;
+  if(p.type==="in"){
+    const twoPeople = moneyIsPerson(p.merchant) && near.every(t=>moneyIsPerson(t.merchant) && !moneySameMerch(p.merchant,t.merchant));
+    if(twoPeople) return null;
+    const keep=near[0]; if(moneyIsPerson(p.merchant) && !moneyIsPerson(keep.merchant) && !keep.userCat){ keep.merchant=p.merchant; keep.cat=guessCat(Object.assign({},keep,{merchant:p.merchant}),S.money.meta.rules); keep.excluded = keep.cat==="group" ? true : keep.excluded; }
+    return "same";
+  }
   /* 체크카드 승인 + 통장 출금 = 같은 결제 하나. 가맹점은 카드 문자, 잔액은 통장 문자에서 */
   if(p.bank){ if(near.some(t=>!t.bank)) return "same"; }
   else { const b=near.find(t=>t.bank); if(b){ if(!b.userCat){ b.merchant=p.merchant; b.cat=guessCat(p,S.money.meta.rules); } b.source=p.source||b.source; b.bank=false; b.merged=true; return {merged:b}; } }
   const same=near.find(t=>moneySameMerch(p.merchant,t.merchant));
   return same ? "same" : "similar";
+}
+/* 택시 선결제 정리: 택시 환불(취소·입금)이 오면 6시간 안의 택시 결제와 맞춰
+   - 금액이 같으면 선결제와 환불 둘 다 지움 (최종 결제만 남음)
+   - 환불이 더 작으면 선결제에서 환불만큼 빼서 최종 금액으로 고침 */
+function moneyTaxiNet(){
+  const M=S.money, ch=new Set(), del=new Set(M.meta.deleted||[]);
+  const all=moneyAllTx().filter(t=>t.auto && !t.userType && moneyIsTaxi(t)).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const gone=new Set();
+  for(const r of all){
+    const isRefund = (r.type==="in") || (r.type==="out" && r.amount<0);
+    if(!isRefund || gone.has(r.id)) continue;
+    const R=Math.abs(r.amount);
+    const pays=all.filter(o=>!gone.has(o.id) && o.id!==r.id && o.type==="out" && o.amount>0 && (o.ts||0)<=(r.ts||0)+60000 && (r.ts||0)-(o.ts||0)<=6*3600000);
+    let pre=pays.filter(o=>o.amount===R).pop();
+    if(pre){ gone.add(pre.id); gone.add(r.id); continue; }
+    pre=pays.filter(o=>o.amount>R).pop();
+    if(pre){ pre.amount-=R; pre.memo=(pre.memo?pre.memo+" · ":"")+"선결제 차액 환불 반영"; gone.add(r.id); ch.add(ymOf(pre.date)); }
+  }
+  if(gone.size){
+    for(const [ym,m] of Object.entries(M.months)){ const n=m.tx.length; m.tx=m.tx.filter(t=>!gone.has(t.id)); if(m.tx.length!==n) ch.add(ym); }
+    gone.forEach(id=>del.add(id)); M.meta.deleted=[...del]; moneySaveMeta();
+  }
+  return [...ch];
 }
 async function moneyIngest(arr, label){
   const M=S.money; M.meta.review=M.meta.review||[]; M.meta.srcRules=M.meta.srcRules||{};
@@ -2227,11 +2287,14 @@ async function moneyIngest(arr, label){
     const reasons=moneyJudge(s,p);
     if(dup==="similar") reasons.push("비슷한 시각에 같은 금액이 이미 기록돼 있어요");
     if(cat==="etc" || cat==="inetc") reasons.push("어떤 항목인지 골라 주세요");
+    /* 택시 결제·환불은 확인 없이 넣고 바로 선결제 정리(최종 결제만 남김) */
+    const isTaxi=moneyIsTaxi({merchant:p.merchant, body:s.body}); if(isTaxi) reasons.length=0;
     const d=ymd(new Date(p.ts));
-    const tx={id:s.id, ts:p.ts, date:d, type:p.type, amount:p.amount, fx:p.fx||null, merchant:p.merchant, source:p.source||s.app||"", cat, excluded:!!rule.excluded, auto:true, bank:!!p.bank, body:String(s.body||"").slice(0,300), via:s.pkg?"app":"sms"};
+    const tx={id:s.id, ts:p.ts, date:d, type:p.type, amount:p.amount, fx:p.fx||null, merchant:p.merchant, source:p.source||s.app||"", cat: isTaxi&&p.type==="out" ? "car" : cat, excluded: rule.excluded!=null ? !!rule.excluded : cat==="group", auto:true, bank:!!p.bank, body:String(s.body||"").slice(0,300), via:s.pkg?"app":"sms"};
     if(reasons.length){ M.meta.review.push({id:s.id, src:moneySrcKey(s), srcLabel:s.pkg?(s.app||s.pkg):(s.addr||"문자"), reasons, tx}); asked++; continue; }
     const ym=ymOf(d); await moneyLoadMonth(ym); M.months[ym].tx.push(tx); touched.add(ym); added++;
   }
+  moneyTaxiNet().forEach(ym=>touched.add(ym));
   touched.forEach(moneySaveMonth);
   M.meta.review=M.meta.review.slice(-300);
   return {added, asked};
