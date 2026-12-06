@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-29T19:46:56+09:00",
+ "updated": "2026-12-06T19:46:19+09:00",
  "days": {
   "2026-11-20": {
    "advice": "지친 날엔 목표를 줄이고\n루틴은 지키자",
@@ -359,6 +359,111 @@
      "en": "I think I'm going to call it a night.",
      "ko": "저는 이만 들어가 볼게요.",
      "alt": "It's getting late. I should head home."
+    }
+   }
+  },
+  "2026-12-14": {
+   "advice": "월요일 아침엔\n가장 쉬운 일로 시동을 걸자",
+   "eng": {
+    "c": {
+     "en": "Find your seat and get ready for class.",
+     "ko": "자리에 앉아서 수업 준비해요.",
+     "alt": "Please take your seats, everyone."
+    },
+    "l": {
+     "en": "What brings you here?",
+     "ko": "여기는 어떻게 오셨어요?",
+     "alt": "Are you here on vacation?"
+    }
+   }
+  },
+  "2026-12-15": {
+   "advice": "남의 말에 흔들릴 땐\n내 기준을 한 번 더 읽자",
+   "eng": {
+    "c": {
+     "en": "Use your ruler to draw a straight line.",
+     "ko": "자를 대고 반듯하게 선을 그어요.",
+     "alt": "Draw a line under your answer."
+    },
+    "l": {
+     "en": "Excuse me, are you in line?",
+     "ko": "실례지만 줄 서 계신 거예요?",
+     "alt": "Is this the end of the line?"
+    }
+   }
+  },
+  "2026-12-16": {
+   "advice": "수요일엔 잠깐 멈춰\n남은 사흘을 다시 보자",
+   "eng": {
+    "c": {
+     "en": "Listen to the question one more time.",
+     "ko": "질문을 한 번 더 들어 봐요.",
+     "alt": "I'll play it again. Listen closely."
+    },
+    "l": {
+     "en": "Could you recommend something for a gift?",
+     "ko": "선물로 뭐가 좋을지 추천해 주실래요?",
+     "alt": "Could you gift-wrap this, please?"
+    }
+   }
+  },
+  "2026-12-17": {
+   "advice": "목소리를 낮추면\n아이들 귀가 열린다",
+   "eng": {
+    "c": {
+     "en": "Let's see which team is ready first.",
+     "ko": "어느 모둠이 먼저 준비됐는지 볼까요?",
+     "alt": "Show me you're ready to listen."
+    },
+    "l": {
+     "en": "How's the new job going?",
+     "ko": "새 일은 어때요?",
+     "alt": "How are you settling in?"
+    }
+   }
+  },
+  "2026-12-18": {
+   "advice": "한 해를 돌아볼 땐\n못 한 일보다 해낸 일부터",
+   "eng": {
+    "c": {
+     "en": "Put your finished work in the tray.",
+     "ko": "다 한 건 바구니에 넣어요.",
+     "alt": "Leave your worksheets on my desk."
+    },
+    "l": {
+     "en": "Merry Christmas! Any plans for the holidays?",
+     "ko": "메리 크리스마스! 연휴에 계획 있어요?",
+     "alt": "Are you going anywhere for the holidays?"
+    }
+   }
+  },
+  "2026-12-19": {
+   "advice": "쉬는 날엔 할 일 대신\n하고 싶은 일 하나를 하자",
+   "eng": {
+    "c": {
+     "en": "Let's sing the song one more time.",
+     "ko": "노래 한 번 더 불러 봐요.",
+     "alt": "Let's sing it louder this time."
+    },
+    "l": {
+     "en": "Could I have the menu in English?",
+     "ko": "영어 메뉴판 있나요?",
+     "alt": "Do you have a picture menu?"
+    }
+   }
+  },
+  "2026-12-20": {
+   "advice": "일요일 저녁은\n걱정 대신 산책으로 채우자",
+   "eng": {
+    "c": {
+     "en": "Copy the homework into your planner.",
+     "ko": "알림장에 숙제를 적어요.",
+     "alt": "Don't forget to write down your homework."
+    },
+    "l": {
+     "en": "Thanks, you made my day!",
+     "ko": "고마워요, 덕분에 기분 좋아졌어요!",
+     "alt": "That really cheered me up."
     }
    }
   }
