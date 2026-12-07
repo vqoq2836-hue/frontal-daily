@@ -62,10 +62,10 @@ class MoneyEngWidget : AppWidgetProvider() {
         private const val RED = 0xFFE23A2E.toInt()
         private const val KO_SOFT = 0xFFC8D2E1.toInt()
 
-        fun updateAll(ctx: Context) {
+        fun updateAll(ctx: Context, keepMoney: Boolean = false) {
             val manager = AppWidgetManager.getInstance(ctx)
             val ids = manager.getAppWidgetIds(ComponentName(ctx, MoneyEngWidget::class.java))
-            rememberMoney(ctx)
+            if (!keepMoney) rememberMoney(ctx)
             if (ids.isEmpty()) return
             ids.forEach { draw(ctx, manager, it) }
         }
@@ -169,7 +169,8 @@ class MoneyEngWidget : AppWidgetProvider() {
             val budget = m?.optLong("budget", 0L) ?: 0L
             val sameMonth = m?.optString("ym") == LocalDate.now().toString().substring(0, 7)
             val used = if (sameMonth) m?.optLong("used", 0L) ?: 0L else 0L
-            val left = budget - used
+            val fixedLeft = if (sameMonth) m?.optLong("fixedLeft", 0L) ?: 0L else 0L
+            val left = budget - used - fixedLeft
             val ratio = if (budget > 0) left.toFloat() / budget else 1f
             val state = when { budget <= 0 -> 0; ratio > 0.5f -> 0; ratio > 0.2f -> 1; else -> 2 }
             val face = intArrayOf(MINT, YELLOW, RED)[state]
@@ -216,7 +217,7 @@ class MoneyEngWidget : AppWidgetProvider() {
                 if (p > 0f) c.drawRoundRect(RectF(x0, by, x0 + max(bh, (x1 - x0) * p), by + bh), bh / 2, bh / 2, fill(bar))
             }
             c.drawRoundRect(barR, bh / 2, bh / 2, stroke(INK, 3f * u))
-            val pctTxt = if (budget > 0) "${Math.round(used * 100f / budget)}% 사용 · 한 달 ${won(budget)}" else "가계부에서 한 달 생활비를 정해 주세요"
+            val pctTxt = if (budget > 0) "${Math.round(used * 100f / budget)}% 사용" + (if (fixedLeft > 0) " · 고정비 ${won(fixedLeft)} 뺌" else " · 한 달 ${won(budget)}") else "가계부에서 한 달 생활비를 정해 주세요"
             c.drawText(pctTxt, x0, by + bh + 24f * v, tp(16f * u, sub, bold = false))
 
             // 아래 남색 영어 칸

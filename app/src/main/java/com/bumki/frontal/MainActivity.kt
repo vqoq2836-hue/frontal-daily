@@ -56,6 +56,13 @@ class MainActivity : ComponentActivity() {
             js("window.$cb && window.$cb(" + JSONObject.quote(text) + ")")
         }
 
+    /** 백업 파일 고르기 → 내용을 화면으로 넘김 (복원은 화면에서 확인 후 진행) */
+    private val backupPicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val text = uri?.let { Backup.read(this, it) } ?: ""
+            js("window.onNativeBackup && window.onNativeBackup(" + JSONObject.quote(text) + ")")
+        }
+
     /** 음성 인식 결과를 돌려줄 JS 함수 이름 (일정 넣기 = onNativeVoice, 밤 영어 = onNativeEngVoice) */
     private var voiceCb = "onNativeVoice"
 
@@ -436,6 +443,21 @@ class MainActivity : ComponentActivity() {
             val i = packageManager.getLaunchIntentForPackage("com.sec.android.app.shealth") ?: return false
             runOnUiThread { runCatching { startActivity(i) } }
             return true
+        }
+
+        /** 백업을 다운로드/BumkiDaily 에 저장 → "ok:경로" 또는 "fail:이유" */
+        @JavascriptInterface
+        fun saveBackup(name: String, content: String): String = Backup.save(this@MainActivity, name, content)
+
+        /** 파일을 만들어 공유 창으로 (구글 드라이브·카톡 나에게 등) */
+        @JavascriptInterface
+        fun shareFile(name: String, mime: String, content: String): Boolean =
+            Backup.share(this@MainActivity, name, mime, content)
+
+        /** 복원할 백업 파일 고르기 */
+        @JavascriptInterface
+        fun pickBackup() {
+            runOnUiThread { runCatching { backupPicker.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) } }
         }
 
         @JavascriptInterface

@@ -36,7 +36,7 @@ class FinNotifListener : NotificationListenerService() {
 
         private fun capture(ctx: Context, sbn: StatusBarNotification) {
             val pkg = sbn.packageName ?: return
-            if (pkg == ctx.packageName || pkg in SKIP) return
+            if (pkg == ctx.packageName) return
             val n = sbn.notification ?: return
             if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
             val ex = n.extras ?: return
@@ -45,6 +45,9 @@ class FinNotifListener : NotificationListenerService() {
             val text = big ?: ex.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
             val body = (title + "\n" + text).trim()
             if (!(FIN.containsMatchIn(body) && FIN2.containsMatchIn(body))) return
+            // 결제 직후 남은 돈 알림 (문자 알림 포함)
+            runCatching { PayAlert.check(ctx, body, sbn.postTime) }
+            if (pkg in SKIP) return
             val label = runCatching {
                 val pm = ctx.packageManager
                 pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()

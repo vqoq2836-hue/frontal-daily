@@ -196,6 +196,15 @@ details.how .tip{margin-top:8px;font-size:13px;color:var(--warn)}
 .todo-add{display:grid;grid-template-columns:1fr auto;gap:8px}
 .todo-card .chk{padding:6px 0;font-size:15px;flex:1;min-width:0}
 .todo-line{display:flex;align-items:center;gap:6px}
+.m-bizgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.m-bizgrid>div{border:1.4px solid var(--ink,#1F2A3A);border-radius:12px;padding:6px 8px;background:#D3E8F8;display:flex;flex-direction:column;gap:2px}
+.m-bizgrid b{font-size:15px}
+.m-bizlist,.m-fixlist{display:flex;flex-direction:column;gap:2px}
+.m-bizrow{display:grid;grid-template-columns:40px 1fr auto;gap:6px;align-items:center;background:none;border:0;border-bottom:1px dashed rgba(31,42,58,.2);padding:6px 0;text-align:left;font:inherit;color:inherit}
+.m-fixrow{display:grid;grid-template-columns:34px 1fr auto 28px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed rgba(31,42,58,.2)}
+.m-fixrow.paid{opacity:.55}
+.m-fixrow .m-ic{width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.m-real{margin-top:2px}
 .todo-age{display:inline-block;margin-left:4px;padding:0 6px;border:1.4px solid var(--ink,#1F2A3A);border-radius:8px;background:#FFD6C9;font-size:11px;font-weight:700;line-height:17px;vertical-align:1px;text-decoration:none}
 .vc .vc-f{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted)}
 .vc .vc-f input,.vc .vc-f select,.vc .vc-raw input{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
@@ -1263,7 +1272,7 @@ function nospendCard(v){
   }
   if(v.nospend===undefined && h<21){
     return `<section class="glass card nsp"><b>오늘 무지출 데이 할까요?</b>
-      <p class="small muted">외식·배달·카페·장보기·쇼핑을 하지 않는 날이에요. 공과금·통신비·자동납부·교통은 세지 않아요. 이번 주 ${w.chosen}/2일 골랐어요. 고르면 ‘카드 쓰지 않기’와 저녁 ‘사 둔 재료로 집밥’이 오늘 할 일에 들어가요.</p>
+      <p class="small muted">외식·배달·카페·장보기·쇼핑을 하지 않는 날이에요. 공과금·통신비·자동납부·교통은 세지 않아요. 이번 주 ${w.chosen}/2일 골랐어요. 고르면 ‘카드 쓰지 않기’가 오늘 할 일에 들어가요.</p>
       <div class="row"><button class="btn primary" data-nsp="yes">오늘 할래요</button><button class="btn" data-nsp="no">오늘은 아니에요</button></div></section>`;
   }
   return `<button class="nsp-mini" data-nsp="yes">💳 이번 주 무지출 데이 ${w.chosen}/2 · <u>오늘로 바꾸기</u></button>`;
@@ -1685,6 +1694,7 @@ function renderRoutine(){
     <div class="row"><button class="btn" data-lwp="preview">미리 보기</button>${S.settings.lockWallpaper!==false?`<button class="btn" data-lwp="redraw">지금 다시 그리기</button><button class="btn" data-lwp="off">끄기</button>`:`<button class="btn primary" data-lwp="on">다시 켜기</button>`}</div>
     ${S.lwpPreview?`<img src="${S.lwpPreview}" alt="잠금화면 미리 보기" style="width:52%;border-radius:16px;display:block;margin:10px auto 0;box-shadow:0 6px 20px rgba(0,0,0,.25)">`:""}
     </section>`:""}
+    ${backupCard()}
     <section class="glass card"><h2>잠금화면 할 일</h2><p class="small muted">아침에 적은 할 일 중 남은 것을 잠금화면에 조용히 띄워 두고, 체크할 때마다 바로 바뀌어요. 남은 할 일 3개까지 알림의 ‘✓’ 버튼으로 잠금을 풀지 않고 바로 체크할 수 있어요(배경 그림 자체는 눌러도 반응하지 않아요).</p>
     <button class="chk" data-board="1" aria-pressed="${(S.settings||{}).todoBoard!==false}"><span class="box"></span><span>잠금화면에 오늘 할 일 띄우기</span></button>
     ${NATIVE?`<div class="row"><button class="btn primary" data-board-test="1">지금 띄우고 점검</button></div>${boardPanel()}`:""}
@@ -1973,6 +1983,7 @@ const MONEY_CATS = [
   {id:"edu",    name:"교육·책",     icon:"📚", color:"#5FB3B3", kw:["교보","예스24","YES24","알라딘","영풍","서점","학원","대학교","대학원","등록금","클래스101","인프런","유데미"]},
   {id:"culture", name:"문화·여가", icon:"🎬", color:"#F2BE4A", kw:["CGV","메가박스","롯데시네마","씨네","영화","극장","공연","콘서트","뮤지컬","연극","전시","미술관","박물관","티켓","인터파크","티켓링크","멜론티켓","예스24티켓","야놀자","여기어때","에어비앤비","AIRBNB","AGODA","아고다","호텔","리조트","펜션","숙박","캠핑","글램핑","대한항공","아시아나","제주항공","진에어","티웨이","에어부산","항공","여행","투어","골프","골프존","스크린골프","볼링","당구","노래방","코인노래","PC방","피씨방","방탈출","에버랜드","롯데월드","테마파크","워터파크","스파","찜질","STEAM","스팀","닌텐도","NINTENDO","플레이스테이션","PLAYSTATION"]},
   {id:"social", name:"모임·경조사", icon:"🎁", color:"#D98FC6", kw:["축의","부의","경조","선물","꽃","플라워"]},
+  {id:"biz",    name:"부업 지출",   icon:"🎥", color:"#4FA3C7", kw:[]},
   {id:"transfer", name:"이체·송금", icon:"🔁", color:"#9AA3AE", kw:["이체","송금","카카오페이","토스","TOSS"]},
   {id:"etc",    name:"기타",       icon:"🧾", color:"#8C8C99", kw:[]}
 ];
@@ -1983,6 +1994,8 @@ const INCOME_CATS = [
   {id:"group",  name:"모임통장", icon:"👥", color:"#C79BD0", kw:["모임통장","회비"]},
   {id:"inetc",  name:"기타 수입", icon:"➕", color:"#88A0A8", kw:[]}
 ];
+/* 중고거래 앱·플랫폼 */
+const SECOND_RE = /당근|번개장터|번개페이|번장|중고나라|헬로마켓|중고거래|중고/;
 /* 사람 이름처럼 보이는지: 한글 2~4자(가운데가 *로 가려져도), 가게·기관 낱말이 아니면 */
 const MONEY_ORG = /(은행|뱅크|카드|페이|교육|청|공단|공사|보험|증권|주식|회사|센터|스토어|마트|병원|약국|학교|정산|환급|급여|이자|캐시|포인트|스튜디오|쿠팡|네이버|카카오|토스)/;
 function moneyIsPerson(name){ const n=String(name||"").replace(/\s|님|입금|이체|송금|\(.*?\)/g,""); return /^[가-힣][가-힣*＊○]{1,3}$/.test(n) && !MONEY_ORG.test(n); }
@@ -2105,7 +2118,8 @@ async function moneyLoadMonth(ym){
 async function moneyLoad(){
   try{ const m=await getDoc("money/meta"); if(m) S.money.meta=Object.assign(S.money.meta,m); }catch(e){}
   S.money.ym = ymOf(today()); S.money.sel = today();
-  for(let i=0;i<4;i++) await moneyLoadMonth(ymAdd(S.money.ym,-i));
+  const nLoad=Math.max(4, +S.money.ym.slice(5));   /* 올해 부업 장부: 1월부터 */
+  for(let i=0;i<nLoad;i++) await moneyLoadMonth(ymAdd(S.money.ym,-i));
   /* 이번 달 자료만: 지난달 이전에 문자·알림으로 들어온 건 정리 (직접 적은 건 그대로) */
   if(!S.money.meta.monthOnly){
     const ms=ymOf(today())+"-01";
@@ -2191,7 +2205,7 @@ function moneySaveMeta(){ try{ setDoc("money/meta", S.money.meta); }catch(e){} m
 function moneyWidgetOf(){
   try{ const ym=ymOf(today()); if(!S.money||!S.money.months||!S.money.months[ym]) return null;
     const j=moneyBudgetJudge(ym); if(!j) return {ym, budget:0, used:0};
-    return {ym, budget:j.b, used:j.used};
+    return {ym, budget:j.b, used:j.used, fixedLeft:j.fixedLeft||0, payAlert:(S.settings||{}).payAlert!==false};
   }catch(e){ return null; }
 }
 let moneyWidgetT=null;
@@ -2289,9 +2303,14 @@ async function moneyIngest(arr, label){
     if(cat==="etc" || cat==="inetc") reasons.push("어떤 항목인지 골라 주세요");
     /* 택시 결제·환불은 확인 없이 넣고 바로 선결제 정리(최종 결제만 남김) */
     const isTaxi=moneyIsTaxi({merchant:p.merchant, body:s.body}); if(isTaxi) reasons.length=0;
+    let ask=null;
+    if(p.type==="out" && p.amount>0 && !rule.cat){
+      if(SECOND_RE.test(p.merchant+" "+String(s.body||"")+" "+(s.app||""))){ ask="biz"; reasons.push("중고거래 같아요 · 부업용인가요?"); }
+      else if(moneyIsPerson(p.merchant) && p.amount>=100000){ ask="biz3"; reasons.push("사람에게 보낸 큰돈이에요 · 중고 직거래인가요?"); }
+    }
     const d=ymd(new Date(p.ts));
     const tx={id:s.id, ts:p.ts, date:d, type:p.type, amount:p.amount, fx:p.fx||null, merchant:p.merchant, source:p.source||s.app||"", cat: isTaxi&&p.type==="out" ? "car" : cat, excluded: rule.excluded!=null ? !!rule.excluded : cat==="group", auto:true, bank:!!p.bank, body:String(s.body||"").slice(0,300), via:s.pkg?"app":"sms"};
-    if(reasons.length){ M.meta.review.push({id:s.id, src:moneySrcKey(s), srcLabel:s.pkg?(s.app||s.pkg):(s.addr||"문자"), reasons, tx}); asked++; continue; }
+    if(reasons.length){ M.meta.review.push({id:s.id, src:moneySrcKey(s), srcLabel:s.pkg?(s.app||s.pkg):(s.addr||"문자"), reasons, tx, ask}); asked++; continue; }
     const ym=ymOf(d); await moneyLoadMonth(ym); M.months[ym].tx.push(tx); touched.add(ym); added++;
   }
   moneyTaxiNet().forEach(ym=>touched.add(ym));
@@ -2326,8 +2345,9 @@ window.onNativeSmsPerm = function(ok){
 /* ---------- 집계 ---------- */
 function moneyMonthStats(ym){
   const tx=(S.money.months[ym]||{tx:[]}).tx.filter(t=>!t.excluded);
-  const st={inc:0, out:0, byDay:{}, byCat:{}, inCat:{}, tx};
+  const st={inc:0, out:0, biz:0, byDay:{}, byCat:{}, inCat:{}, tx};
   for(const t of tx){
+    if(t.type==="out" && t.cat==="biz"){ st.biz+=t.amount; continue; }   /* 부업 지출은 생활 통계와 따로 */
     const dd=st.byDay[t.date]||(st.byDay[t.date]={inc:0,out:0});
     if(t.type==="in"){ st.inc+=t.amount; dd.inc+=t.amount; st.inCat[t.cat]=(st.inCat[t.cat]||0)+t.amount; }
     else { st.out+=t.amount; dd.out+=t.amount; st.byCat[t.cat]=(st.byCat[t.cat]||0)+t.amount; }
@@ -2336,7 +2356,7 @@ function moneyMonthStats(ym){
   return st;
 }
 function moneyWeekOut(monday){ /* 월~일 지출 합 */
-  let sum=0; for(let i=0;i<7;i++){ const d=addDays(monday,i); const m=S.money.months[ymOf(d)]; if(!m) continue; for(const t of m.tx) if(!t.excluded&&t.type==="out"&&t.date===d) sum+=t.amount; }
+  let sum=0; for(let i=0;i<7;i++){ const d=addDays(monday,i); const m=S.money.months[ymOf(d)]; if(!m) continue; for(const t of m.tx) if(!t.excluded&&t.type==="out"&&t.cat!=="biz"&&t.date===d) sum+=t.amount; }
   return sum;
 }
 
@@ -2370,8 +2390,9 @@ function moneyReviewCard(){
       return `<div class="m-rv"><div class="row" style="justify-content:space-between;gap:8px"><span class="small"><b>${t.type==="in"?"수입":t.amount<0?"취소":"지출"} ${t.amount?won(Math.abs(t.amount))+"원":esc(t.fx||"")}</b> · ${esc(t.merchant)} · ${d.getMonth()+1}/${d.getDate()}</span><span class="small muted">${esc(x.srcLabel)}</span></div>
         <p class="small warn-t" style="margin:4px 0">${x.reasons.map(esc).join(" · ")}</p>
         <p class="small muted m-body">${esc(String(t.body||"").replace(/\s+/g," ").slice(0,140))}</p>
+        ${x.ask?`<div class="row m-ask" style="flex-wrap:wrap;gap:6px;margin:2px 0 6px"><button class="btn sm primary" data-m="rvAsk" data-a="${esc(x.id)}" data-c="biz">🎥 부업 지출</button><button class="btn sm" data-m="rvAsk" data-a="${esc(x.id)}" data-c="live">생활비</button>${x.ask==="biz3"?`<button class="btn sm" data-m="rvAsk" data-a="${esc(x.id)}" data-c="self">내 계좌 이동</button>`:""}</div>`:""}
         ${catOnly?`<div class="m-chips">${cats.filter(k=>k.id!=="etc"&&k.id!=="inetc").map(k=>`<button class="m-chip" data-m="rvCat" data-a="${esc(x.id)}" data-c="${k.id}">${k.icon} ${k.name}</button>`).join("")}</div>`:""}
-        <div class="row" style="flex-wrap:wrap"><button class="btn sm primary" data-m="rvOk" data-a="${esc(x.id)}">${catOnly?"기타로 기록":"맞아요, 기록"}</button><button class="btn sm" data-m="rvEdit" data-a="${esc(x.id)}">고쳐서 기록</button><button class="btn sm" data-m="rvNo" data-a="${esc(x.id)}">결제 아님</button></div>
+        <div class="row" style="flex-wrap:wrap">${x.ask?"":`<button class="btn sm primary" data-m="rvOk" data-a="${esc(x.id)}">${catOnly?"기타로 기록":"맞아요, 기록"}</button>`}<button class="btn sm" data-m="rvEdit" data-a="${esc(x.id)}">고쳐서 기록</button><button class="btn sm" data-m="rvNo" data-a="${esc(x.id)}">결제 아님</button></div>
         ${/^app:/.test(x.src)&&x.src!=="app:com.kakao.talk"&&!catOnly?`<div class="row m-src"><button class="linkish small" data-m="rvSrc" data-a="${esc(x.id)}" data-c="auto">이 앱 알림은 앞으로 바로 기록</button><button class="linkish small" data-m="rvSrc" data-a="${esc(x.id)}" data-c="ignore">이 앱 알림은 앞으로 무시</button></div>`:""}
       </div>`; }).join("")}
     ${R.length>shown.length?`<p class="small muted">나머지 ${R.length-shown.length}건은 위의 것을 정리하면 이어서 보여요.</p>`:""}</section>`;
@@ -2428,6 +2449,48 @@ function moneyPermCard(){
 }
 function moneyBudgetLine(st){ return ""; }
 /* 한 달 생활비 예산 기준 판단 (통장 잔액이 아니라 이번 달에 쓴 돈으로) */
+/* 고정지출: 지난 기록에서 매달 나가는 돈을 찾아 '이번 달 아직 안 나간 것'을 계산
+   - 자동납부·정기결제·통신·구독은 한 번만 있어도, 그 밖에는 서로 다른 두 달에 비슷한 금액(±15%)이면 고정지출
+   - 직접 고른 것(fixedAdd)은 더하고, 뺀 것(fixedOff)은 빼요 */
+function moneyFixKey(t){ return String(t.merchant||"").replace(/\s|\(.*?\)|[0-9*]/g,"").slice(0,12) || "?"; }
+function moneyFixedList(){
+  const M=S.money, cur=ymOf(today()), off=M.meta.fixedOff||{}, add=M.meta.fixedAdd||{};
+  const hist=Object.keys(M.months).filter(k=>k<cur && k>=ymAdd(cur,-3)).sort();
+  const seen={};
+  for(const ym of hist) for(const t of M.months[ym].tx){
+    if(t.type!=="out"||t.amount<=0||t.excluded||t.cat==="biz"||t.manual) continue;
+    if(["food","cafe","mart","shop","culture","social"].includes(t.cat)) continue;
+    const k=moneyFixKey(t); (seen[k]=seen[k]||[]).push(t); }
+  const out={};
+  for(const [k,arr] of Object.entries(seen)){
+    if(off[k]) continue;
+    const strong=arr.some(t=>/자동납부|자동이체|정기결제|정기구독|구독/.test(String(t.body||"")+t.merchant) || t.cat==="bill");
+    const months=new Set(arr.map(t=>ymOf(t.date)));
+    const last=arr.slice().sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+    const similar=arr.filter(t=>Math.abs(t.amount-last.amount)<=last.amount*0.15);
+    const simMonths=new Set(similar.map(t=>ymOf(t.date)));
+    if(!(strong || simMonths.size>=2)) continue;
+    out[k]={key:k, merchant:last.merchant, amount:last.amount, day:parse(last.date).getDate(), cat:last.cat, auto:true};
+  }
+  for(const [k,v] of Object.entries(add)) if(!off[k]) out[k]=Object.assign({key:k},v);
+  const curTx=(M.months[cur]||{tx:[]}).tx;
+  return Object.values(out).map(f=>{
+    const paid=curTx.find(t=>t.type==="out"&&t.amount>0&&moneyFixKey(t)===f.key&&Math.abs(t.amount-f.amount)<=f.amount*0.25);
+    return Object.assign(f,{paid:!!paid, paidAmt:paid?paid.amount:0});
+  }).sort((a,b)=>a.day-b.day);
+}
+function moneyFixedLeft(){ try{ return moneyFixedList().filter(f=>!f.paid).reduce((s,f)=>s+f.amount,0); }catch(e){ return 0; } }
+function moneyFixedCard(ym){
+  if(ym!==ymOf(today())) return "";
+  const L=moneyFixedList(); const M=S.money;
+  const left=L.filter(f=>!f.paid), leftSum=left.reduce((s,f)=>s+f.amount,0);
+  const show=M.fixMore?L:L.slice(0,6);
+  return `<section class="glass card m-fix"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">📌 고정지출</h2><span class="small">${leftSum?`아직 나갈 돈 <b class="m-out">${won(leftSum)}원</b>`:L.length?`<b class="m-in">이번 달 다 나갔어요</b>`:""}</span></div>
+    ${L.length?`<p class="small muted" style="margin:4px 0 6px">아직 안 나간 고정비는 ‘이번 달 쓸 돈’에서 미리 빼고 보여 줘요.</p>
+      <div class="m-fixlist">${show.map(f=>`<div class="m-fixrow ${f.paid?"paid":""}"><span class="m-ic" style="background:${catOf(f.cat).color}22">${catOf(f.cat).icon}</span><span class="small"><b>${esc(f.merchant)}</b><br><span class="muted">매달 ${f.day}일쯤 · ${f.paid?"이번 달 나감 ✓":"아직 안 나감"}</span></span><span class="small ${f.paid?"muted":"m-out"}">${won(f.paid?f.paidAmt:f.amount)}원</span><button class="xbtn" data-m="fixOff" data-a="${esc(f.key)}" aria-label="고정지출에서 빼기">×</button></div>`).join("")}</div>
+      ${L.length>6?`<button class="linkish small" data-m="fixMore">${M.fixMore?"접기":"전체 "+L.length+"개 보기"}</button>`:""}`
+    :`<p class="small muted">아직 찾은 고정지출이 없어요. 월세·폰 요금·보험처럼 매달 나가는 기록을 눌러 <b>‘매달 나가는 고정지출’</b>에 체크하면 여기에 모여요. 두 달 이상 기록이 쌓이면 알아서도 찾아요.</p>`}</section>`;
+}
 function moneyBudgetJudge(ym){
   const M=S.money, b=M.meta.budget||0; if(!b) return null;
   const [y,mo]=ym.split("-").map(Number), dim=new Date(y,mo,0).getDate(), isCur=ym===ymOf(today());
@@ -2440,7 +2503,8 @@ function moneyBudgetJudge(ym){
   const expected=Math.round(b*dom/dim);
   const level = used>b ? "over" : used<=expected*0.9 ? "good" : used<=expected*1.05 ? "warn" : "bad";
   const forecast = isCur&&dom>=3 ? Math.round(used/dom*dim) : null;
-  return {b, used, left:b-used, pct:Math.round(used/b*100), expPct:Math.round(dom/dim*100), isCur, dom, dim, dLeft, usedToday, todayCap, todayLeft, level, forecast, mo};
+  const fixedLeft=isCur?moneyFixedLeft():0;
+  return {b, used, left:b-used, fixedLeft, real:b-used-fixedLeft, pct:Math.round(used/b*100), expPct:Math.round(dom/dim*100), isCur, dom, dim, dLeft, usedToday, todayCap, todayLeft, level, forecast, mo};
 }
 function moneyBudgetCard(ym){
   const M=S.money, j=moneyBudgetJudge(ym);
@@ -2461,6 +2525,7 @@ function moneyBudgetCard(ym){
         <div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:nowrap"><span class="small">${j.mo}월 생활비 ${won(j.b)}원</span><b class="m-pct ${j.pct>100?"m-out":""}">${j.pct}% 사용</b></div>
         <div class="m-bbar sm" title="세로 선 = 오늘까지 써도 되는 만큼" aria-hidden="true"><i style="width:${Math.min(100,j.pct)}%"></i><b style="left:${j.expPct}%"></b></div>
         <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small muted">쓴 돈 ${won(j.used)}원</span><span class="small ${j.left<0?"m-out":""}"><b>${j.left>=0?won(j.left)+"원 남음":won(-j.left)+"원 초과"}</b></span></div>
+        ${j.fixedLeft?`<div class="row m-real" style="justify-content:space-between;flex-wrap:nowrap"><span class="small muted">나갈 고정비 ${won(j.fixedLeft)}원 빼면</span><span class="small ${j.real<0?"m-out":"m-in"}"><b>진짜 쓸 돈 ${j.real>=0?won(j.real)+"원":won(-j.real)+"원 모자람"}</b></span></div>`:""}
       </div>
       <button class="linkish small" data-m="budget">생활비 바꾸기</button></section>`;
   }
@@ -2468,7 +2533,8 @@ function moneyBudgetCard(ym){
       <div><span class="eyebrow">${j.mo}월 생활비 ${won(j.b)}원 중</span><div class="m-big">${j.left>=0?won(j.left):"-"+won(-j.left)}<small>원 ${j.left>=0?"남음":"초과"}</small></div><span class="small muted">쓴 돈 ${won(j.used)}원 · ${j.pct}%</span></div>
       <span class="m-lv">${lab}</span></div>
     <div class="m-bbar" aria-hidden="true"><i style="width:${Math.min(100,j.pct)}%"></i>${j.isCur?`<b style="left:${j.expPct}%"></b>`:""}</div>
-    ${j.isCur?`<p class="small muted" style="margin-top:-4px">세로 선 = 오늘(${j.dom}일)까지 써도 되는 만큼 · ${won(Math.round(j.b*j.dom/j.dim))}원</p>`:""}`;
+    ${j.isCur?`<p class="small muted" style="margin-top:-4px">세로 선 = 오늘(${j.dom}일)까지 써도 되는 만큼 · ${won(Math.round(j.b*j.dom/j.dim))}원</p>`:""}
+    ${j.fixedLeft?`<div class="row m-real" style="justify-content:space-between;flex-wrap:nowrap"><span class="small muted">나갈 고정비 ${won(j.fixedLeft)}원 빼면</span><span class="small ${j.real<0?"m-out":"m-in"}"><b>진짜 쓸 돈 ${j.real>=0?won(j.real)+"원":won(-j.real)+"원 모자람"}</b></span></div>`:""}`;
   if(j.isCur){
   } else {
     h+=`<p class="small">${j.left>=0?`예산 안에서 썼어요 · ${won(j.left)}원 남겼어요`:`예산보다 ${won(-j.left)}원 더 썼어요`}</p>`;
@@ -2510,6 +2576,7 @@ function moneyEditor(){
     <label class="vc-f"><span>${e.type==="in"?"어디서 들어왔나요":"어디에 썼나요"}</span><input type="text" id="mMerch" value="${esc(e.merchant||"")}" placeholder="${e.type==="in"?"예: 급여":"예: 점심 국밥"}"></label>
     <div class="m-chips">${cats.map(c=>`<button class="m-chip" data-m="ecat" data-a="${c.id}" aria-pressed="${e.cat===c.id}">${c.icon} ${c.name}</button>`).join("")}</div>
     <label class="vc-f"><span>메모</span><input type="text" id="mMemo" value="${esc(e.memo||"")}" placeholder="선택"></label>
+    ${e.type!=="in"?`<label class="m-ck"><input type="checkbox" id="mFix" ${e.merchant&&((S.money.meta.fixedAdd||{})[moneyFixKey(e)]||moneyFixedList().some(f=>f.key===moneyFixKey(e)))?"checked":""}><span>매달 나가는 고정지출 (이번 달 쓸 돈에서 미리 빼기)</span></label>`:""}
     <label class="m-ck"><input type="checkbox" id="mExcl" ${e.excluded?"checked":""}><span>통계에서 빼기 (내 계좌끼리 옮긴 돈 등)</span></label>
     ${e.merchant?`<label class="m-ck"><input type="checkbox" id="mRule" ${e.rule!==false?"checked":""}><span>‘${esc(e.merchant)}’은 앞으로도 이렇게 분류</span></label>`:""}
     ${e.body?`<p class="small muted m-body">문자: ${esc(e.body)}</p>`:""}
@@ -2521,12 +2588,94 @@ function moneyDonut(entries,total){
   const segs=entries.map(([id,v])=>{ const c=catOf(id), len=v/total*C, s=`<circle r="${R}" cx="21" cy="21" fill="none" stroke="${c.color}" stroke-width="6.5" stroke-dasharray="${len.toFixed(3)} ${(C-len).toFixed(3)}" stroke-dashoffset="${(-acc).toFixed(3)}" transform="rotate(-90 21 21)"/>`; acc+=len; return s; }).join("");
   return `<svg viewBox="0 0 42 42" class="m-donut" role="img" aria-label="항목별 지출 비율">${segs}<text x="21" y="20" text-anchor="middle" class="m-dt">지출</text><text x="21" y="25.5" text-anchor="middle" class="m-dv">${won(total)}</text></svg>`;
 }
+/* 부업 장부: 올해 부업 수입(부업·사업) − 부업 지출 */
+function moneyBizYear(y){
+  const out=[], inc=[];
+  for(const [ym,m] of Object.entries(S.money.months)){ if(!ym.startsWith(y+"-")) continue;
+    for(const t of m.tx){ if(t.excluded) continue; if(t.type==="out"&&t.cat==="biz"&&t.amount>0) out.push(t); else if(t.type==="in"&&t.cat==="side") inc.push(t); } }
+  const sum=a=>a.reduce((s,t)=>s+t.amount,0);
+  out.sort((a,b)=>(b.ts||0)-(a.ts||0)); inc.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return {out, inc, outSum:sum(out), incSum:sum(inc)};
+}
+function moneyBizCard(ym){
+  const y=ym.slice(0,4), Y=moneyBizYear(y);
+  const mOut=Y.out.filter(t=>t.date.startsWith(ym)).reduce((s,t)=>s+t.amount,0), mIn=Y.inc.filter(t=>t.date.startsWith(ym)).reduce((s,t)=>s+t.amount,0);
+  const net=Y.incSum-Y.outSum, mo=+ym.slice(5);
+  return `<section class="glass card m-biz"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">🎥 부업 장부</h2><span class="small muted">생활비와 따로 계산</span></div>
+    <div class="m-bizgrid">
+      <div><span class="small muted">${mo}월 부업 수입</span><b class="m-in">${won(mIn)}원</b></div>
+      <div><span class="small muted">${mo}월 부업 지출</span><b class="m-out">${won(mOut)}원</b></div>
+      <div><span class="small muted">${y}년 순이익</span><b class="${net>=0?"m-in":"m-out"}">${net<0?"−":""}${won(Math.abs(net))}원</b></div>
+    </div>
+    ${Y.out.length?`<div class="m-bizlist">${Y.out.slice(0,6).map(t=>{ const d=parse(t.date); return `<button class="m-bizrow" data-m="bizOpen" data-a="${esc(t.id)}" data-c="${esc(t.date)}"><span class="small muted">${d.getMonth()+1}/${d.getDate()}</span><span class="small"><b>${esc(t.memo||t.merchant)}</b>${t.memo?` <span class="muted">· ${esc(t.merchant)}</span>`:""}</span><span class="small m-out">${won(t.amount)}원</span></button>`; }).join("")}</div>
+      ${Y.out.length>6?`<p class="small muted" style="margin:4px 0 0">올해 부업 지출 ${Y.out.length}건 · 합계 ${won(Y.outSum)}원</p>`:""}`
+      :`<p class="small muted">중고로 산 장비처럼 부업에 쓴 돈은 기록을 눌러 항목을 <b>🎥 부업 지출</b>로 바꾸세요. 생활비·쓸 돈에는 들어가지 않고 여기에만 쌓여요. 메모에 품목명을 적어 두면 연말에 목록으로 뽑기 좋아요.</p>`}
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-m="bizCsv" data-a="${y}">${y}년 부업 목록 내보내기 (엑셀)</button></div></section>`;
+}
+/* ===== 백업·복원 =====
+   폰 안(localStorage)의 모든 기록을 JSON 하나로. 일주일마다 다운로드/BumkiDaily 에 자동 저장(최근 8개). */
+const BK_AT="frontal-backup-at";
+function backupJson(){
+  const data={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf(LS)===0) data[k.slice(LS.length)]=localStorage.getItem(k); }
+  return JSON.stringify({app:"bumki-daily", v:1, at:new Date().toISOString(), keys:Object.keys(data).length, data});
+}
+function backupName(){ const d=new Date(); return "bumki-backup-"+ymd(d)+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+".json"; }
+function backupNow(silent){
+  if(!NATIVE||!NATIVE.saveBackup){ if(!silent) toast("앱에서만 백업할 수 있어요"); return false; }
+  let r="fail"; try{ r=NATIVE.saveBackup(backupName(), backupJson()); }catch(e){}
+  if(/^ok:/.test(r)){ try{ localStorage.setItem(BK_AT, String(Date.now())); localStorage.setItem(BK_AT+":path", r.slice(3)); }catch(e){} if(!silent) toast("백업했어요 · "+r.slice(3)); return true; }
+  if(!silent) toast("백업하지 못했어요"); return false;
+}
+function backupAuto(){ try{ const last=+(localStorage.getItem(BK_AT)||0); if(Date.now()-last>7*864e5) backupNow(true); }catch(e){} }
+function backupCard(){
+  if(!NATIVE) return "";
+  let last=0, path=""; try{ last=+(localStorage.getItem(BK_AT)||0); path=localStorage.getItem(BK_AT+":path")||""; }catch(e){}
+  const when=last?new Date(last).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+  const R=S.restore;
+  return `<section class="glass card"><h2>백업 · 복원</h2>
+    <p class="small muted">루틴·기록·가계부가 모두 이 폰 안에만 있어요. 일주일마다 <b>다운로드/BumkiDaily</b> 폴더에 자동으로 백업하고(최근 8개), 앱을 지웠다 깔거나 폰을 바꿔도 이 파일로 되살릴 수 있어요.</p>
+    <p class="small">${last?`마지막 백업: <b>${when}</b>${path?` · ${esc(path)}`:""}`:"아직 백업한 적이 없어요"}</p>
+    <div class="row" style="flex-wrap:wrap"><button class="btn primary sm" data-bk="now">지금 백업</button><button class="btn sm" data-bk="share">백업 파일 보내기</button><button class="btn sm" data-bk="pick">백업에서 되살리기</button></div>
+    <p class="small muted" style="margin-top:6px">‘보내기’로 구글 드라이브나 카톡 ‘나에게’에 한 번씩 올려 두면 폰을 잃어버려도 안전해요.</p>
+    ${R?`<div class="m-rv" style="margin-top:8px"><p class="small"><b>${esc(R.when)}</b> 백업 (${R.keys}개 항목)으로 되살릴까요? 지금 기록은 이 백업 내용으로 <b>바뀌어요</b>.</p><div class="row"><button class="btn primary sm" data-bk="restore">되살리기</button><button class="btn sm" data-bk="cancel">취소</button></div></div>`:""}
+    <h2 style="margin-top:14px">결제 직후 알림</h2>
+    <p class="small muted">카드를 쓰면 바로 “이번 달 쓸 돈 ○○원 남음” 알림을 띄워요. ‘알림 읽기’가 켜져 있어야 해요.</p>
+    <button class="chk" data-bk="payalert" aria-pressed="${(S.settings||{}).payAlert!==false}"><span class="box"></span><span>결제하면 남은 돈 알려 주기</span></button></section>`;
+}
+window.onNativeBackup = function(text){
+  if(!text){ toast("파일을 읽지 못했어요"); return; }
+  let o=null; try{ o=JSON.parse(text); }catch(e){}
+  if(!o||o.app!=="bumki-daily"||!o.data){ toast("범키데일리 백업 파일이 아니에요"); return; }
+  S.restore={o, keys:Object.keys(o.data).length, when:new Date(o.at).toLocaleString("ko-KR",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})};
+  render();
+};
+document.addEventListener("click", ev=>{
+  const b=ev.target.closest("[data-bk]"); if(!b) return; const a=b.dataset.bk;
+  if(a==="now"){ backupNow(false); render(); }
+  else if(a==="share"){ try{ if(!NATIVE.shareFile(backupName(),"application/json",backupJson())) toast("보내기를 열지 못했어요"); }catch(e){ toast("보내기를 열지 못했어요"); } }
+  else if(a==="pick"){ try{ NATIVE.pickBackup(); }catch(e){ toast("파일 고르기를 열지 못했어요"); } }
+  else if(a==="cancel"){ S.restore=null; render(); }
+  else if(a==="restore"){ const R=S.restore; if(!R) return;
+    backupNow(true); /* 되살리기 전 지금 상태도 한 번 저장 */
+    try{ const del=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf(LS)===0) del.push(k); } del.forEach(k=>localStorage.removeItem(k));
+      Object.entries(R.o.data).forEach(([k,v])=>localStorage.setItem(LS+k, v)); }catch(e){ toast("되살리지 못했어요"); return; }
+    toast("되살렸어요 · 다시 불러올게요"); setTimeout(()=>location.reload(), 700); }
+  else if(a==="payalert"){ S.settings.payAlert = S.settings.payAlert===false; setDoc("meta/settings",S.settings); try{ nativeSync(); }catch(e){} render(); }
+});
+function moneyBizCsv(y){
+  const Y=moneyBizYear(y), q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=[["날짜","구분","품목·메모","거래처","금액","결제수단"]];
+  Y.out.slice().reverse().forEach(t=>rows.push([t.date,"부업 지출",t.memo||"",t.merchant,t.amount,t.source||""]));
+  Y.inc.slice().reverse().forEach(t=>rows.push([t.date,"부업 수입",t.memo||"",t.merchant,t.amount,t.source||""]));
+  rows.push([]); rows.push(["합계","부업 수입","","",Y.incSum,""]); rows.push(["합계","부업 지출","","",Y.outSum,""]); rows.push(["합계","순이익","","",Y.incSum-Y.outSum,""]);
+  return "\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n");
+}
 function moneyStats(ym,st){
   const M=S.money;
   if(ym<ymOf(today())){ M.meta.reportSeen=M.meta.reportSeen||{}; if(!M.meta.reportSeen[ym]){ M.meta.reportSeen[ym]=true; moneySaveMeta(); } }
   const cats=Object.entries(st.byCat).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   const totalOut=cats.reduce((s,[,v])=>s+v,0);
-  let h=moneyReportCard(ym)+`<section class="glass card"><h2>어디에 썼나</h2>${totalOut?moneyDonut(cats,totalOut):`<p class="small muted">이번 달 지출 기록이 아직 없어요.</p>`}
+  let h=moneyReportCard(ym)+moneyFixedCard(ym)+moneyBizCard(ym)+`<section class="glass card"><h2>어디에 썼나</h2>${totalOut?moneyDonut(cats,totalOut):`<p class="small muted">이번 달 지출 기록이 아직 없어요.</p>`}
     ${cats.map(([id,v])=>{ const c=catOf(id); const p=Math.round(v/totalOut*100); return `<button class="m-catrow" data-m="cat" data-a="${id}" aria-pressed="${M.catFilter===id}"><span class="m-ic" style="background:${c.color}22">${c.icon}</span><span class="m-tt"><b>${c.name}</b><span class="m-pbar"><i style="width:${p}%;background:${c.color}"></i></span></span><span class="m-amt"><b>${won(v)}</b><span class="small muted">${p}%</span></span></button>${M.catFilter===id?st.tx.filter(t=>t.type==="out"&&t.cat===id).sort((a,b)=>b.ts-a.ts).map(t=>`<div class="m-sub"><span class="small muted">${parse(t.date).getMonth()+1}/${parse(t.date).getDate()}</span><span>${esc(t.merchant)}</span><span class="m-out small">${won(t.amount)}</span></div>`).join(""):""}`; }).join("")}
   </section>`;
   /* 주간 지출: 이 달에 걸친 주(월~일) */
@@ -2559,6 +2708,7 @@ function mRead(){
   if(g("mMerch")) e.merchant=g("mMerch").value.trim();
   if(g("mMemo")) e.memo=g("mMemo").value.trim();
   if(g("mExcl")) e.excluded=g("mExcl").checked;
+  if(g("mFix")) e.fixed=g("mFix").checked;
   if(g("mRule")) e.rule=g("mRule").checked;
 }
 function mFind(id){ for(const [ym,m] of Object.entries(S.money.months)){ const i=m.tx.findIndex(t=>t.id===id); if(i>=0) return {ym,i,t:m.tx[i]}; } return null; }
@@ -2570,7 +2720,7 @@ async function moneyHandle(b){
   if(a==="sync"){ moneySync(); render(); return; }
   if(a==="perm"){ try{ NATIVE.requestSmsPermission(); }catch(e){ M.permDenied=true; render(); } return; }
   if(a==="noti"){ try{ NATIVE.openNotiAccess(); }catch(e){} return; }
-  if(a==="rvAll"||a==="rvOk"||a==="rvNo"||a==="rvCat"||a==="rvEdit"||a==="rvSrc"){
+  if(a==="rvAll"||a==="rvOk"||a==="rvNo"||a==="rvCat"||a==="rvEdit"||a==="rvSrc"||a==="rvAsk"){
     const R=M.meta.review||[]; const take=id=>{ const i=R.findIndex(x=>x.id===id); return i>=0?R.splice(i,1)[0]:null; };
     const record=async (x,cat)=>{ const t=x.tx; if(cat){ t.cat=cat; M.meta.rules[t.merchant]={cat, excluded:!!t.excluded}; } const ym=ymOf(t.date); await moneyLoadMonth(ym);
       const twin=moneyAllTx().find(o=>o.id!==t.id && o.type===t.type && o.amount===t.amount && Math.abs((o.ts||0)-(t.ts||0))<=15*60000 && (o.bank||t.bank||moneySameMerch(o.merchant,t.merchant)));
@@ -2579,12 +2729,22 @@ async function moneyHandle(b){
     if(a==="rvAll"){ for(const x of R.splice(0)) await record(x); toast("모두 기록했어요"); }
     else if(a==="rvOk"){ const x=take(arg); if(x){ await record(x); toast("기록했어요"); } }
     else if(a==="rvCat"){ const x=take(arg); if(x){ await record(x,b.dataset.c); toast(catOf(b.dataset.c).name+"(으)로 기록했어요 · ‘"+x.tx.merchant+"’은 다음부터 자동"); } }
+    else if(a==="rvAsk"){ const x=take(arg); if(x){ const c=b.dataset.c, t=x.tx;
+        if(c==="biz"){ t.cat="biz"; t.userCat=true; }
+        else if(c==="self"){ t.cat="transfer"; t.excluded=true; t.userCat=true; }
+        else { if(t.cat==="biz") t.cat=guessCat(Object.assign({},t,{cat:null}),{}); }
+        await record(x); toast(c==="biz"?"부업 지출로 기록했어요 · 생활비에는 안 들어가요":c==="self"?"내 계좌 이동으로 기록했어요 · 통계에서 빠져요":"생활비로 기록했어요"); } }
     else if(a==="rvNo"){ const x=take(arg); if(x){ (M.meta.deleted=M.meta.deleted||[]).push(x.id); toast("기록하지 않았어요"); } }
     else if(a==="rvSrc"){ const x=R.find(y=>y.id===arg); if(x){ M.meta.srcRules[x.src]=b.dataset.c; take(arg); if(b.dataset.c==="auto"){ await record(x); toast("이 앱 알림은 다음부터 바로 기록해요"); } else { (M.meta.deleted=M.meta.deleted||[]).push(x.id); toast("이 앱 알림은 다음부터 무시해요"); } } }
     else if(a==="rvEdit"){ const x=R.find(y=>y.id===arg); if(x){ M.view="cal"; M.sel=x.tx.date; M.ym=ymOf(x.tx.date); await moneyLoadMonth(M.ym); M.edit=Object.assign({rule:true, fromReview:x.id}, clone(x.tx), {id:null, amount:Math.abs(x.tx.amount)}); render(); window.scrollTo(0,0); return; } }
     moneySaveMeta(); render(); return;
   }
   if(a==="appinfo"){ try{ NATIVE.openAppInfo(); }catch(e){} return; }
+  if(a==="bizOpen"){ M.view="cal"; M.sel=b.dataset.c; M.ym=ymOf(b.dataset.c); const f=mFind(arg); if(f){ M.edit=Object.assign(clone(f.t),{amount:Math.abs(f.t.amount), rule:false}); } render(); window.scrollTo(0,0); return; }
+  if(a==="bizCsv"){ const csv=moneyBizCsv(arg); try{ if(NATIVE&&NATIVE.shareFile){ NATIVE.shareFile("부업장부_"+arg+".csv","text/csv",csv); return; } }catch(e){}
+    try{ navigator.clipboard.writeText(csv); toast("표를 복사했어요"); }catch(e){ toast("내보내기를 할 수 없어요"); } return; }
+  if(a==="fixOff"){ M.meta.fixedOff=M.meta.fixedOff||{}; M.meta.fixedOff[arg]=true; if(M.meta.fixedAdd) delete M.meta.fixedAdd[arg]; moneySaveMeta(); moneyWidgetPing(); toast("고정지출에서 뺐어요"); render(); return; }
+  if(a==="fixMore"){ M.fixMore=!M.fixMore; render(); return; }
   if(a==="cat"){ M.catFilter = M.catFilter===arg?null:arg; render(); return; }
   if(a==="balEdit"){ M.balEdit=!M.balEdit; render(); return; }
   if(a==="balSave"){ const pd=parseInt((document.getElementById("mPay")||{}).value||"0",10); const rs=parseInt(String((document.getElementById("mRes")||{}).value||"0").replace(/[^\d]/g,""),10)||0; if(pd>=1&&pd<=31) M.meta.payday=pd; M.meta.reserve=rs; M.balEdit=false; moneySaveMeta(); toast("판단 기준을 저장했어요"); render(); return; }
@@ -2611,6 +2771,10 @@ async function moneyHandle(b){
       S.money.months[ym].tx.push({id: rv ? rv.id : "m_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), ts: rv ? rv.tx.ts : parse(e.date).getTime()+12*3600000, date:e.date, type:e.type, amount:(rv&&rv.tx.amount<0?-1:1)*e.amount, merchant:e.merchant, source: rv ? rv.tx.source : "직접", cat:e.cat, memo:e.memo, excluded:e.excluded, manual:!rv, auto:!!rv, userCat:!!rv, body: rv ? rv.tx.body : undefined});
       moneySaveMonth(ym);
     }
+    if(e.fixed!==undefined && e.merchant && e.type!=="in"){ const k=moneyFixKey(e); M.meta.fixedAdd=M.meta.fixedAdd||{}; M.meta.fixedOff=M.meta.fixedOff||{};
+      if(e.fixed){ M.meta.fixedAdd[k]={merchant:e.merchant, amount:Math.abs(e.amount), day:parse(e.date).getDate(), cat:e.cat}; delete M.meta.fixedOff[k]; }
+      else if(M.meta.fixedAdd[k] || moneyFixedList().some(f=>f.key===k)){ delete M.meta.fixedAdd[k]; M.meta.fixedOff[k]=true; }
+      moneySaveMeta(); moneyWidgetPing(); }
     if(e.rule && e.merchant){ M.meta.rules[e.merchant]={cat:e.cat, excluded:e.excluded}; moneySaveMeta();
       const ch=new Set(); for(const [k,m] of Object.entries(S.money.months)) for(const t of m.tx) if(t.merchant===e.merchant && !t.userCat && t.id!==e.id){ t.cat=e.cat; t.excluded=e.excluded; ch.add(k); } ch.forEach(moneySaveMonth); }
     M.sel=e.date; M.edit=null; toast("저장했어요"); render(); return;
@@ -2634,7 +2798,7 @@ function moneyWeekCard(){
 
 /* ---------- 한 달 결산: 아쉬운 점·잘한 점·다음 달 한 가지 ---------- */
 function josa(w,a,b){ const ch=String(w||"").replace(/[^가-힣]/g,"").slice(-1); if(!ch) return w+a; return w+(((ch.charCodeAt(0)-0xAC00)%28)?a:b); }
-function moneyIsLiving(t){ return t.type==="out" && !t.excluded && t.cat!=="transfer"; }
+function moneyIsLiving(t){ return t.type==="out" && !t.excluded && t.cat!=="transfer" && t.cat!=="biz"; }
 /* 무지출 데이는 '선택 지출'만 봄: 외식·카페·장보기·쇼핑·문화·모임·기타.
    공과금·통신·교통·의료·교육·이체, 자동납부는 피할 수 없는 돈이라 빼요 */
 const FREE_CATS=new Set(["food","cafe","mart","shop","culture","social","etc"]);
@@ -2786,7 +2950,7 @@ window.onNativeOpen = function(where){
   if(where==="money"){ location.hash="money"; return; }
   if(where==="eng"){ if(location.hash!=="#now") location.hash="now"; setTimeout(()=>{ const e=document.getElementById("eng"); if(e) e.scrollIntoView({behavior:"smooth",block:"center"}); }, 250); }
 };
-window.onNativeResume = function(){ if(!S.loaded) return; applyPending(); checkBoard(false); if(Date.now()-(S.money.meta.lastSync||0)>120000) moneySync(); readHealth(); checkUpdate(); feedFetch(false); render(); };
+window.onNativeResume = function(){ if(!S.loaded) return; applyPending(); checkBoard(false); if(Date.now()-(S.money.meta.lastSync||0)>120000) moneySync(); readHealth(); checkUpdate(); feedFetch(false); setTimeout(backupAuto, 5000); render(); };
 function checkUpdate(){ if(NATIVE&&NATIVE.checkUpdate){ try{ NATIVE.checkUpdate(); }catch(e){} } }
 window.onNativeUpdate = function(str){
   let r={}; try{ r=JSON.parse(str); }catch(e){}
@@ -3110,7 +3274,7 @@ async function boot(){
   try{ await moneyLoad(); }catch(e){}
   try{ if(S.money&&S.money.meta&&!S.money.meta.budgetV){ S.money.meta.budget=1650000; S.money.meta.budgetV=1; moneySaveMeta(); } }catch(e){} /* 2026-11-21 한 달 생활비 165만 원 기준 */
   S.loaded=true; render(); setSync();
-  if(NATIVE){ applyPending(); nativeSync(); readHealth(); checkUpdate(); moneySync(); feedFetch(true); }
+  if(NATIVE){ applyPending(); nativeSync(); readHealth(); checkUpdate(); moneySync(); feedFetch(true); setTimeout(backupAuto, 5000); }
 }
 boot();
 })();
