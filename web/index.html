@@ -193,7 +193,7 @@ details.how .tip{margin-top:8px;font-size:13px;color:var(--warn)}
 .todo-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--edge);border-radius:14px;padding:8px 10px;font-weight:600;box-shadow:var(--sh-0)}
 .star{border:0;background:none;font-size:20px;line-height:1;color:var(--faint);padding:2px}
 .star.on{color:var(--g500)}
-.todo-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.todo-add{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
 .todo-card .chk{padding:6px 0;font-size:15px;flex:1;min-width:0}
 .todo-line{display:flex;align-items:center;gap:6px}
 .m-bizgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
@@ -1512,6 +1512,7 @@ function todoCard(v){
   return `<section class="glass card todo-card"><div class="row" style="justify-content:space-between"><span class="eyebrow">아침에 적은 오늘 할 일</span><span class="small ${left?"warn-t":"muted"}">${left?left+"개 남았어요":"모두 끝!"}</span></div>
     ${NATIVE&&S.board&&left&&!S.board.active&&(S.settings||{}).todoBoard!==false&&(S.settings||{}).lockWallpaper===false?`<a class="small warn-t" href="#routine" data-board-go="1" style="display:block;margin:2px 0 4px">잠금화면에 아직 안 떠 있어요 · 눌러서 점검 ›</a>`:""}
     ${sorted.map(x=>`<div class="todo-line"><button class="chk" data-todo-toggle="${x.id}" aria-pressed="${!!x.done}"><span class="box"></span><span class="${x.done?"muted":""}" style="${x.done?"text-decoration:line-through":""}">${x.top?"<b class=\"top-star\">★</b> ":""}${esc(x.text)}${!x.done&&todoAge(x)?` <small class="todo-age">${todoAge(x)}</small>`:""}</span></button><button class="xbtn" data-todo-del="${x.id}" aria-label="${esc(x.text)} 지우기">×</button></div>`).join("")}
+    <div class="row" style="margin-top:6px"><button class="btn sm" data-tmic="1">🎙 말로 할 일 추가</button></div>
   </section>`;
 }
 /* ---------- 지금 화면 ---------- */
@@ -1540,7 +1541,8 @@ function heroBody(t,v){
   } else if(m.kind==="plan"){
     const td=v.todos||[];
     top=`<div class="todo-edit">${td.map(x=>`<div class="todo-row"><button class="star ${x.top?"on":""}" data-todo-top="${x.id}" aria-label="1순위로 표시" aria-pressed="${!!x.top}">★</button><span>${esc(x.text)}${!x.done&&todoAge(x)?` <small class="todo-age">${todoAge(x)}</small>`:""}</span><button class="btn sm" data-todo-del="${x.id}">삭제</button></div>`).join("")}
-      <div class="todo-add"><input type="text" id="todoIn" placeholder="오늘 할 일 (예: 4학년 학부모 문자 보내기)" enterkeyhint="done"><button class="btn primary" data-todo-add="1">추가</button></div></div>`;
+      <div class="todo-add"><input type="text" id="todoIn" placeholder="오늘 할 일 (예: 4학년 학부모 문자 보내기)" enterkeyhint="done"><button class="jmic" data-tmic="1" aria-label="할 일 말로 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg></button><button class="btn primary" data-todo-add="1">추가</button></div>
+      <p class="small muted" style="margin:4px 0 0">🎙 여러 개는 “학부모 문자 보내기 <b>그리고</b> 공문 처리”처럼 이어서 말하면 한 번에 들어가요.</p></div>`;
     main=`<button class="big" data-confirm="plan">다 적었어요<small>${td.length?td.length+"개 · ":""}못 한 일은 내일로 넘어가요</small></button>`;
   } else if(m.kind==="breath"){
     main=`<button class="big" data-breath="180">3분 호흡 시작<small>끝나면 자동으로 +${pts(3)}점</small></button>`;
@@ -3047,6 +3049,25 @@ function renderWhy(){
 
 function journalLevel(v){ const j=v.journal||{}; if((j.feel||"").trim()) return 2; const n=["good","bad","next"].filter(k=>(j[k]||"").trim()).length; return n===0?0:n===3?2:1; }
 
+/* 오늘 할 일: 말로 넣기. "A 그리고 B, C"처럼 말하면 나눠서 여러 개로 */
+function todoSplit(text){
+  return String(text||"").split(/\s*[,，、.]\s*|\s+(?:그리고|그다음에|그 다음에|다음으로|다음에|또한)\s+/).map(x=>x.replace(/^(그리고|또)\s+/,"").trim()).filter(x=>x.length>=2);
+}
+document.addEventListener("click", ev=>{
+  const b=ev.target.closest("[data-tmic]"); if(!b) return;
+  let ok=false;
+  try{ if(NATIVE&&NATIVE.startVoiceLang) ok=NATIVE.startVoiceLang("오늘 할 일을 말해 주세요 · 여러 개는 '그리고'로 이어서","ko-KR","onNativeTodoVoice"); }catch(e){}
+  if(!ok){ toast("이 폰에서 음성 입력을 열 수 없어요. 글로 적어 주세요"); return; }
+  b.classList.add("on");
+});
+window.onNativeTodoVoice = function(text){
+  document.querySelectorAll("[data-tmic].on").forEach(x=>x.classList.remove("on"));
+  const items=todoSplit(text); if(!items.length){ toast("못 들었어요. 다시 눌러 말해 주세요"); return; }
+  const v=day(today()); v.todos=v.todos||[];
+  items.forEach((t,i)=>v.todos.push({id:"td_"+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5), text:t, done:false, top:!v.todos.some(y=>y.top&&!y.done)&&i===0}));
+  saveDay(today()); try{ nativeSync(); }catch(e){} render();
+  toast(items.length>1?"할 일 "+items.length+"개를 넣었어요":"‘"+items[0]+"’ 넣었어요");
+};
 /* 3줄 기록: 칸마다 말로 쓰기 (글쓰기와 함께). 말한 내용은 그 칸 끝에 이어 붙임 */
 document.addEventListener("click", ev=>{
   const b=ev.target.closest("[data-jmic]"); if(!b) return;
