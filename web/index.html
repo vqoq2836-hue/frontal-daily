@@ -205,6 +205,8 @@ details.how .tip{margin-top:8px;font-size:13px;color:var(--warn)}
 .m-fixrow.paid{opacity:.55}
 .m-fixrow .m-ic{width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
 .m-real{margin-top:2px}
+.now-money{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-decoration:none;color:inherit;padding:14px 18px}
+.now-money b{font-size:20px;font-weight:850}
 .todo-age{display:inline-block;margin-left:4px;padding:0 6px;border:1.4px solid var(--ink,#1F2A3A);border-radius:8px;background:#FFD6C9;font-size:11px;font-weight:700;line-height:17px;vertical-align:1px;text-decoration:none}
 .vc .vc-f{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted)}
 .vc .vc-f input,.vc .vc-f select,.vc .vc-raw input{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
@@ -1153,7 +1155,7 @@ const IC_BY_ID = {
   t_nospend_am:"wallet", t_nospend:"wallet", t_jail:"nosns", detox:"phoneok", t_walk:"shoe", t_work:"brief", move:"dumbbell",
   t_dinner:"bowl", t_dishes:"dish", t_money:"chart", focus:"film", steps:"feet", t_nosns:"nosns", t_tidy:"broom", t_shower:"shower",
   t_clothes:"shirt", novel:"pen", journal:"note", t_warm:"heart", phone:"box", t_sleep:"moon", t_laundry:"washer", newday:"spark",
-  t_clean:"broom", t_market:"cart", t_mealprep:"lunch", t_thanks:"phonebell", t_week:"cal", t_body:"scale", t_prep:"lunch", breath:"spark", t_eng:"chat", t_think:"think", t_book:"pen"
+  t_clean:"broom", t_market:"cart", t_mealprep:"lunch", t_thanks:"phonebell", t_week:"cal", t_body:"scale", t_prep:"lunch", breath:"spark", t_eng:"chat", t_think:"think", t_book:"pen", t_morning:"bag"
 };
 const IC_BY_WORD = [[/영어|English/i,"chat"],[/사색|생각 정리|명상/,"think"],[/물|수분/,"drop"],[/샤워|목욕/,"shower"],[/운동|헬스|근력/,"dumbbell"],[/걷|산책|러닝/,"shoe"],[/책|독서|필사|공부/,"pen"],[/기록|일기|메모/,"note"],[/잠|취침|눕기/,"moon"],[/청소|정리/,"broom"],[/빨래/,"washer"],[/장보기|마트/,"cart"],[/밥|식사|저녁|점심|아침/,"bowl"],[/돈|가계부|지출/,"wallet"],[/약|영양제|비타민/,"capsule"],[/연락|전화|한마디|감사/,"heart"],[/폰|휴대폰/,"box"],[/일정|계획/,"cal"],[/옷/,"shirt"]];
 function iconKey(t){ const id=(t&&(t.id||t.core&&t.core.id))||""; if(IC_BY_ID[id]) return IC_BY_ID[id]; const ti=(t&&t.title)||""; for(const [re,k] of IC_BY_WORD) if(re.test(ti)) return k; return "dot"; }
@@ -1244,7 +1246,7 @@ function dayCheckCard(d,full){
       <div class="dc-txt"><span class="eyebrow">오늘 하루 점수</span><b>${s}점 <small>/ 100점 · 목표 ${g}점</small></b>
         <span class="small ${ok?"g":""}">${ok?"오늘 목표 달성! 이대로 마무리해요":`목표까지 ${Math.max(1,g-s)}점`}</span></div>
     </div>
-    ${full?`<div class="m-rep-k dc-k"><div><small>완료</small><b>${done}</b></div><div><small>넘김</small><b>${skip}</b></div><div><small>놓침</small><b>${missed}</b></div><div><small>남음</small><b>${Math.max(0,left-missed)}</b></div></div>`:""}
+    ${full?`<div class="m-rep-k dc-k"><div><small>완료</small><b>${done}</b></div><div><small>넘김</small><b>${skip}</b></div><div><small>남음</small><b>${Math.max(0,left-missed)}</b></div></div>`:""}
     ${dcBarsHtml(d)}
     <p class="small muted">초록 막대 = 목표를 채운 날 · 하루 총점은 100점 · 핵심 미션은 ‘조금’ 1배 · ‘제대로’ 3배</p>
   </section>`;
@@ -1358,7 +1360,7 @@ const C = (core,time) => ({core, time});
 const T = (id,title,time) => ({id, title, time});
 const DEFAULT_BLOCKS = {
   weekday:[
-    {id:"wake", title:"아침 시작", start:"07:00", end:"08:10", tasks:[T("t_bed","이부자리 개고 창문 열기","07:00"), T("t_water","물 한 잔 마시며 크레아틴 먹기","07:04"), C("sleep","07:06"), T("t_pack","폰·시계·가방·차키·영양제 챙기기","07:50"), {id:"t_nospend_am", title:"오늘은 무지출 데이 · 카드 쓰지 않기", time:"08:00", cond:"nospend"}]},
+    {id:"wake", title:"아침 시작", start:"07:00", end:"08:10", tasks:[T("t_morning","아침 준비 끝 · 이부자리·물·가방","07:40"), {id:"t_nospend_am", title:"오늘은 무지출 데이 · 카드 쓰지 않기", time:"08:00", cond:"nospend"}]},
     {id:"work", title:"근무 시간", start:"08:10", end:"16:40", tasks:[C("plan","08:40"), T("t_walk","운동 · 점심 먹고 10분 걷기","12:20")]},
     {id:"side", title:"저녁", start:"16:40", end:"21:30", tasks:[{id:"t_money", title:"가계부 정리 · 한 주 돌아보기", time:"19:50", days:[5]}]},
     {id:"night", title:"자기 전", start:"21:30", end:"23:15", tasks:[T("t_eng","밤 영어 10분 · 교실·일상 문장","22:30"), {core:"journal", time:"22:40", title:"필사 + 하루 소감"}, T("t_book","자기 전 책 10분","22:50")]}
@@ -1584,13 +1586,21 @@ function heroSteps(v){
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${R}" class="tr"/><circle cx="20" cy="20" r="${R}" class="pg" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 20 20)"/><ellipse class="ft" cx="16.6" cy="22.4" rx="3" ry="4.6" transform="rotate(-12 16.6 22.4)"/><ellipse class="ft" cx="23.4" cy="17.4" rx="3" ry="4.6" transform="rotate(12 23.4 17.4)"/></svg>
     <span><b>${n==null?"—":n.toLocaleString()}</b><small>걸음 · ${pct}%</small></span></a>`;
 }
+/* 지금 화면의 한 줄 돈 카드: 이번 달 (진짜) 쓸 돈 */
+function nowMoneyCard(){
+  try{ const ym=ymOf(today()); if(!S.money||!S.money.months||!S.money.months[ym]) return "";
+    const j=moneyBudgetJudge(ym); if(!j) return "";
+    const left=j.fixedLeft?j.real:j.left, r=j.b?left/j.b:1, cls=left<0||r<=0.2?"m-out":r<=0.5?"warn-t":"m-in";
+    return `<a class="glass card now-money" href="#money"><span class="small muted">이번 달 쓸 돈${j.fixedLeft?" (고정비 뺌)":""}</span><b class="${cls}">${left<0?won(-left)+"원 초과":won(left)+"원"}</b><span class="small muted">${j.pct}% 사용 ›</span></a>`;
+  }catch(e){ return ""; }
+}
 function renderNow(){
   const d=today(), v=day(d), f=focusTask(d), s=score(d), g=goal(d), tasks=dayTasks(d);
   const doneN=tasks.filter(t=>settled(v,t.id)).length, missed=missedTasks(d);
   let h=topbar(v)+updateBar();
   if(f.t){
     const t=f.t, label=(t.id==="detox"&&f.state==="next"&&v.done.t_jail&&v.done.t_jail.lvl>0)?"디톡스 중":f.state==="now"?"지금 할 일":f.state==="next"?"다음 할 일":f.state==="snoozed"?"잠시 미룬 일":"선택한 할 일";
-    const idx=tasks.findIndex(x=>x.id===t.id)+1, left=tasks.filter(x=>!settled(v,x.id)).length;
+    const idx=tasks.findIndex(x=>x.id===t.id)+1, left=tasks.filter(x=>!settled(v,x.id) && (x.id===t.id || toMin(x.time)>=nowMin())).length;
     const jailOn=t.id==="detox"&&f.state==="next"&&v.done.t_jail&&v.done.t_jail.lvl>0;
     const cue=jailOn?`폰을 꺼 두었어요. ${t.time}에 켜면서 체크해요`:f.state==="next"?`${t.time}에 알림으로 알려 드릴게요 · 미리 해도 돼요`:t.core?`${t.core.cue} → ${t.title}`:`오늘 ${idx}번째 할 일 · 남은 일 ${left}개`;
     h+=`<section class="hero glass">
@@ -1604,14 +1614,17 @@ function renderNow(){
   } else {
     h+=`<section class="hero glass done-card"><span class="state is-next"><i></i>오늘 루틴 끝</span><div class="hero-time">${score100(d)}<span style="font-size:24px">/100점</span></div><p class="hero-title" style="font-size:22px">${s>=g?"오늘도 해냈어요. 푹 자는 것까지가 루틴이에요.":"오늘은 여기까지. 내일 아침 첫 알림부터 다시 시작해요."}</p></section>`;
   }
+  const night = nowMin()>=21*60 || !f.t;
   if(f.t && f.t.id==="t_eng") h+=engCard();
-  h+=nospendCard(v);
-  h+=dayCheckCard(d,false);
+  h+=todoCard(v);
+  h+=nowMoneyCard();
+  if(nowMin()<12*60) h+=nospendCard(v);
   if(f.t && f.t.id==="t_money") h+=moneyWeekCard();
   h+=moneyReportNudge();
   { const n=((S.money&&S.money.meta&&S.money.meta.review)||[]).length; if(n) h+=`<a class="glass card m-nudge" href="#money"><span>💳 돈 내역 <b>${n}건</b>을 확인해 주세요</span><span class="small muted">결제인지·어떤 항목인지 애매한 것들 ›</span></a>`; }
-  h+=vcCard(); h+=todoCard(v);
-  if(!(f.t && f.t.id==="t_eng")) h+=engCard();
+  h+=vcCard();
+  if(night && !(f.t && f.t.id==="t_eng")) h+=engCard();
+  if(night) h+=dayCheckCard(d,false);
   const upcoming=tasks.filter(t=>!settled(v,t.id) && (!f.t||t.id!==f.t.id) && toMin(t.time)>=nowMin()).slice(0,3);
   const inTxt=t=>{ const m=toMin(t.time)-nowMin(); return m<=0?"지금":m<60?m+"분 뒤":Math.floor(m/60)+"시간 "+(m%60?m%60+"분 ":"")+"뒤"; };
   if(upcoming.length) h+=`<section class="glass next"><div class="row" style="justify-content:space-between"><span class="eyebrow">이어서 예정</span><span class="small muted">${upcoming.length}개</span></div>${upcoming.map(t=>`<button class="next-row" data-pick="${t.id}"><span class="t">${esc(t.time)}</span>${ricon(t,"sm")}<span class="tb"><span class="n">${esc(t.title)}</span><span class="b">${esc(t.blockTitle)}${t.core?" · 핵심":""}</span></span><span class="in">${inTxt(t)}</span></button>`).join("")}</section>`;
@@ -1628,13 +1641,13 @@ function renderDay(){
     const dn=its.filter(t=>settled(v,t.id)).length;
     const M=maxPts(d)||1, earnedRaw=t=>lvlPts(t,(v.done[t.id]&&v.done[t.id].lvl)||0);
     const bEarn=Math.round(its.reduce((a,t)=>a+earnedRaw(t),0)*100/M), bMax=Math.round(its.reduce((a,t)=>a+maxOf(t),0)*100/M);
-    h+=`<section class="glass tl-block" data-blk="${esc(b.id)}"><div class="tl-h"><div class="tl-ht"><h3>${esc(b.title)}</h3><span class="small num">${esc(b.start)}–${esc(b.end)} · ${dn}/${its.length}</span><span class="tl-score"><b class="num">${bEarn}</b>/${bMax}점</span><span class="tl-pg" aria-hidden="true"><i style="width:${Math.round(dn/its.length*100)}%"></i></span></div>${blkArt(b.id)}</div><div class="tl-body">
+    h+=`<section class="glass tl-block" data-blk="${esc(b.id)}"><div class="tl-h"><div class="tl-ht"><h3>${esc(b.title)}</h3><span class="small num">${esc(b.start)}–${esc(b.end)} · ${dn}/${its.length}</span><span class="tl-pg" aria-hidden="true"><i style="width:${Math.round(dn/its.length*100)}%"></i></span></div>${blkArt(b.id)}</div><div class="tl-body">
     ${its.map(t=>{ const x=v.done[t.id]; const c=x&&x.lvl===2?"s2":x&&x.lvl===1?"s1":x&&x.skipped?"sk":(f.t&&f.t.id===t.id?"cur":""); const lab=x&&x.lvl===2?"제대로":x&&x.lvl===1?(t.core?"조금":"완료"):x&&x.skipped?"넘김":snoozed(v,t.id)?"미룸":""; return `<button class="tl-row ${c}" data-pick="${t.id}"><span class="t">${esc(t.time)}</span>${ricon(t,"xs")}<span class="n">${esc(t.title)}${t.core?`<span class="tag">핵심</span>`:""}</span><span class="lab">${(()=>{ const e=earnedRaw(t), pe=Math.round(e*100/M), pm=Math.round(maxOf(t)*100/M);
-      return `${lab?`<em>${lab}</em>`:""}${maxOf(t)?`<b class="pt ${e?"on":""}">${e?"+"+Math.max(1,pe):Math.max(1,pm)}점</b>`:""}`; })()}</span></button>`; }).join("")}
+      return `${lab?`<em>${lab}</em>`:""}`; })()}</span></button>`; }).join("")}
     </div></section>`;
   });
   const w=isoWeek(d), wk=S.weeks[w]||{};
-  h+=`<div class="section-h"><h2>이번 주</h2><span class="small muted">${esc(w)}</span></div>
+  if(!(S.settings||{}).hideWeekly) h+=`<div class="section-h"><h2>이번 주</h2><span class="small muted">${esc(w)}</span></div>
   <section class="glass card">${WEEKLY.map(x=>`<button class="chk" data-week="${x.id}" aria-pressed="${!!wk[x.id]}"><span class="box"></span><span><b>${esc(x.title)}</b><br><span class="small muted">${esc(x.sub)}</span></span></button>`).join("")}</section>`;
   h+=`<div class="section-h"><h2>오늘 하루 체크</h2><span class="small muted">점수는 체크할 때마다 바로 바뀌어요</span></div>`+dayCheckCard(d,true);
   return h;
@@ -2992,8 +3005,11 @@ function renderHistory(){
   <p class="small muted">연속 ${st.n}일 · 시작일 ${esc(start)}</p></section>`;
   // 영역별 30일 체크율
   const last30=Array.from({length:30},(_,i)=>addDays(t,-i)).filter(d=>d>=start);
-  h+=`<div class="section-h"><h2>영역별 실천율</h2><span class="small muted">최근 ${last30.length}일</span></div><section class="pillars">`;
-  MISSIONS.forEach(m=>{ const n=last30.filter(d=>S.days[d]&&S.days[d].done[m.id]&&S.days[d].done[m.id].lvl).length; const p=last30.length?Math.round(n/last30.length*100):0; h+=`<div class="pill pstat"><div class="pst-h">${ricon(m,"xs")}<span class="small muted">${esc(m.pillar)}</span></div><div class="v">${p}%</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div></div>`; });
+  h+=`<div class="section-h"><h2>할 일별 실천율</h2><span class="small muted">최근 평일 기준</span></div><section class="pillars">`;
+  { const wd=last30.filter(d=>{ const g=parse(d).getDay(); return g>0&&g<6; });
+    const items=[]; blocksFor("weekday").forEach(b=>(b.tasks||[]).forEach(x=>{ const ti=taskInfo(x); if(ti && !ti.cond && !(ti.days&&ti.days.length) && !items.some(y=>y.id===ti.id)) items.push(ti); }));
+    items.forEach(m=>{ const n=wd.filter(d=>S.days[d]&&S.days[d].done&&S.days[d].done[m.id]&&S.days[d].done[m.id].lvl).length; const p=wd.length?Math.round(n/wd.length*100):0;
+      h+=`<div class="pill pstat"><div class="pst-h">${ricon(m,"xs")}<span class="small muted">${esc(String(m.title).split(" · ")[0])}</span></div><div class="v">${p}%</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div></div>`; }); }
   h+=`</section>`;
   h+=engHistCard();
   // 수면
@@ -3286,6 +3302,16 @@ async function boot(){
         const side=wk.find(b=>b.id==="side"); if(side){ side.title="저녁"; side.start="16:40"; }
         S.settings.blocks.weekday=wk.filter(b=>(b.tasks||[]).length || b.id==="night"); }
       S.settings.v23=true; try{ await setDoc("meta/settings",S.settings); }catch(e){} }
+    if(!S.settings.v24){ /* 2026-12-12 아침 루틴 4개를 '아침 준비 끝' 하나로, '이번 주' 새 루틴 숨김 */
+      const wk=(S.settings.blocks&&S.settings.blocks.weekday)||null;
+      if(wk){ const wake=wk.find(b=>b.id==="wake");
+        if(wake){ const drop=new Set(["t_bed","t_water","t_pack","t_clothes"]);
+          const had=(wake.tasks||[]).some(t=>t&&(drop.has(t.id)||t.core==="sleep"));
+          wake.tasks=(wake.tasks||[]).filter(t=>!(t&&(drop.has(t.id)||t.core==="sleep")));
+          if(had && !wake.tasks.some(t=>t&&t.id==="t_morning")) wake.tasks.unshift({id:"t_morning", title:"아침 준비 끝 · 이부자리·물·가방", time:"07:40"});
+          wake.tasks.sort((a,c)=>(toMin(taskInfo(a)&&taskInfo(a).time)||0)-(toMin(taskInfo(c)&&taskInfo(c).time)||0)); } }
+      S.settings.hideWeekly=true;
+      S.settings.v24=true; try{ await setDoc("meta/settings",S.settings); }catch(e){} }
     S.days = await loadDays(addDays(today(),-100));
     const wks=[isoWeek(today()), isoWeek(addDays(today(),-7))];
     for(const w of wks){ const v=await getDoc("weeks/"+w); if(v) S.weeks[w]=v; }
