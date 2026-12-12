@@ -70,6 +70,18 @@
             </intent-filter>
         </activity>
 
+        <!-- 빠른 설정 버튼 '말로 일정' (잠금을 풀지 않고 바로) -->
+        <service
+            android:name=".QuickCalTile"
+            android:exported="true"
+            android:label="말로 일정"
+            android:icon="@drawable/ic_tile_mic"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- 헬스 커넥트 권한 화면에서 '이 앱이 데이터를 어떻게 쓰는지' 보여 줄 화면 (없으면 권한 창이 뜨지 않음) -->
         <activity
             android:name=".PermissionsRationaleActivity"
