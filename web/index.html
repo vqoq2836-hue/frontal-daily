@@ -1508,7 +1508,8 @@ function carryTodos(){
 }
 function todoAge(x){ if(!x.from) return ""; const k=Math.round((parse(today())-parse(x.from))/864e5); return k<=0?"":k===1?"어제부터":(k+1)+"일째"; }
 function todoCard(v){
-  const td=v.todos||[]; if(!td.length) return "";
+  const td=v.todos||[];
+  if(!td.length) return `<section class="glass card todo-card"><div class="row" style="justify-content:space-between;align-items:center"><span><span class="eyebrow">오늘 할 일</span><br><span class="small muted">아직 없어요 · 말하면 바로 들어가요</span></span><button class="btn primary sm" data-tmic="1">🎙 말로 할 일 추가</button></div></section>`;
   const left=td.filter(x=>!x.done).length;
   const sorted=[...td].sort((a,b)=>(a.done-b.done)||((b.top?1:0)-(a.top?1:0)));
   return `<section class="glass card todo-card"><div class="row" style="justify-content:space-between"><span class="eyebrow">아침에 적은 오늘 할 일</span><span class="small ${left?"warn-t":"muted"}">${left?left+"개 남았어요":"모두 끝!"}</span></div>
