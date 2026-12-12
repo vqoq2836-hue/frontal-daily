@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 말로 일정: 크림 카드(달력) 뒤로 코랄 판, 남색 마이크, 노란 점 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF6F59" android:pathData="M37,37h40a5,5 0,0 1,5 5v34a5,5 0,0 1,-5 5h-40a5,5 0,0 1,-5 -5v-34a5,5 0,0 1,5 -5z"/>
+    <path android:fillColor="#FFFDF8" android:strokeColor="#1F2A3A" android:strokeWidth="2.6"
+        android:pathData="M33,33h40a5,5 0,0 1,5 5v34a5,5 0,0 1,-5 5h-40a5,5 0,0 1,-5 -5v-34a5,5 0,0 1,5 -5z"/>
+    <path android:strokeColor="#1F2A3A" android:strokeWidth="2.6" android:pathData="M28,44h50"/>
+    <path android:strokeColor="#1F2A3A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M40,29v8M66,29v8"/>
+    <path android:fillColor="#1F2A3A" android:pathData="M49.5,49a3.5,3.5 0,0 1,7 0v10a3.5,3.5 0,0 1,-7 0z"/>
+    <path android:strokeColor="#1F2A3A" android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:pathData="M45,57a8,8 0,0 0,16 0M53,65v5M49,70h8"/>
+    <path android:fillColor="#FFD36E" android:strokeColor="#1F2A3A" android:strokeWidth="2" android:pathData="M74,30m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0"/>
+</vector>

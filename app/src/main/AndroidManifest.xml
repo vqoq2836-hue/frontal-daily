@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- 헬스 커넥트: 삼성헬스가 기록한 걸음 수와 수면 읽기 -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -24,6 +25,9 @@
         <package android:name="com.google.android.apps.healthdata" />
         <package android:name="com.sec.android.app.shealth" />
         <package android:name="com.google.android.tts" />
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
@@ -41,6 +45,25 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 잠금화면 바로가기용 '말로 일정': 잠금을 풀지 않아도 마이크가 바로 켜짐 -->
+        <activity
+            android:name=".QuickCalActivity"
+            android:exported="true"
+            android:label="말로 일정"
+            android:icon="@mipmap/ic_quickcal"
+            android:roundIcon="@mipmap/ic_quickcal"
+            android:taskAffinity="com.bumki.frontal.quickcal"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

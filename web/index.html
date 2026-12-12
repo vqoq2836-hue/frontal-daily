@@ -1878,7 +1878,7 @@ function parseSchedule(raw, now){
     let e=tm(p2,m[7],m[8]==="반",m[9]);
     if(start&&e&&(e.h*60+e.m)<=(start.h*60+start.m)&&e.h<12) e={h:e.h+12,m:e.m};
     end=e; if(!start) return false; })
-  || eat(new RegExp(VC_P+"\\s*"+VC_H+"\\s*시\\s*(반|(\\d{1,2})\\s*분)?(에|에는|부터|쯤|까지)?"), m=>{ start=tm(m[1],m[2],m[3]==="반",m[4]); if(!start) return false; })
+  || eat(new RegExp(VC_P+"\\s*"+VC_H+"\\s*시(?!간)\\s*(반|(\\d{1,2})\\s*분)?(에|에는|부터|쯤|까지)?"), m=>{ start=tm(m[1],m[2],m[3]==="반",m[4]); if(!start) return false; })
   || eat(new RegExp(VC_P+"\\s*(\\d{1,2}):(\\d{2})(에|부터)?"), m=>{ const hh=vcHour(m[1],+m[2]); start={h:hh, m:+m[3]}; })
   || eat(/정오(에)?/, ()=>{ start={h:12,m:0}; });
   if(!start) eat(/(아침|점심|저녁|밤)(에|에는|쯤)?(?=\s)/, m=>{ start={h:{"아침":8,"점심":12,"저녁":19,"밤":21}[m[1]], m:0}; });
@@ -1918,6 +1918,7 @@ function vcCard(){
   const d=S.vc.draft, last=S.vc.last;
   if(!d) return `<section class="glass card vc"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn primary" data-vc="mic">🎤 말해서 일정 넣기</button><button class="btn sm" data-vc="type">글로 쓰기</button></div>
     <p class="small muted" style="margin:8px 0 0">예: “다음 주 화요일 오후 3시 학부모 상담”</p>
+    ${NATIVE?`<p class="small muted" style="margin:4px 0 0">🔒 잠금화면에서 바로 말하려면: 설정 → 잠금화면 및 AOD → 바로가기 → <b>‘말로 일정’</b></p>`:""}
     ${last?`<div class="row vc-last"><span class="small">넣었어요 · ${esc(last.label)}</span><button class="btn sm" data-vc="undo">되돌리기</button></div>`:""}</section>`;
   const granted = NATIVE.calendarStatus && NATIVE.calendarStatus()==="granted";
   const cals = granted ? vcCalendars() : [];

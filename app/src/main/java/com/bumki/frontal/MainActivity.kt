@@ -402,7 +402,11 @@ class MainActivity : ComponentActivity() {
         fun listCalendars(): String = CalendarWriter.list(this@MainActivity)
 
         @JavascriptInterface
-        fun addEvent(json: String): String = CalendarWriter.add(this@MainActivity, json)
+        fun addEvent(json: String): String {
+            // 앱에서 고른 캘린더를 잠금화면 '말로 일정'도 쓰도록 기억
+            runCatching { JSONObject(json).optLong("calendarId", -1L).takeIf { it > 0 }?.let { getSharedPreferences("frontal", MODE_PRIVATE).edit().putLong("cal_id", it).apply() } }
+            return CalendarWriter.add(this@MainActivity, json)
+        }
 
         @JavascriptInterface
         fun deleteEvent(id: String): Boolean = id.toLongOrNull()?.let { CalendarWriter.delete(this@MainActivity, it) } ?: false
