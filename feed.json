@@ -1,37 +1,7 @@
 {
  "version": 1,
- "updated": "2026-12-06T19:46:19+09:00",
+ "updated": "2026-12-13T19:46:04+09:00",
  "days": {
-  "2026-11-20": {
-   "advice": "지친 날엔 목표를 줄이고\n루틴은 지키자",
-   "eng": {
-    "c": {
-     "en": "Let's warm up with a quick question.",
-     "ko": "간단한 질문으로 몸풀기 해 볼까요?",
-     "alt": "Let's start with a quick review."
-    },
-    "l": {
-     "en": "What's the best way to get downtown?",
-     "ko": "시내로 가려면 뭘 타는 게 제일 좋아요?",
-     "alt": "Should I take a taxi or the subway?"
-    }
-   }
-  },
-  "2026-11-21": {
-   "advice": "잘한 일 하나를\n자기 전에 떠올리자",
-   "eng": {
-    "c": {
-     "en": "Please sit up straight and look at the board.",
-     "ko": "바르게 앉아서 칠판 보세요.",
-     "alt": "Look at the screen, please."
-    },
-    "l": {
-     "en": "Could you recommend a good place to eat around here?",
-     "ko": "이 근처 맛집 추천해 줄래요?",
-     "alt": "Is there a good café nearby?"
-    }
-   }
-  },
   "2026-11-22": {
    "advice": "결정이 어려우면\n내일의 나에게 물어보자",
    "eng": {
@@ -464,6 +434,111 @@
      "en": "Thanks, you made my day!",
      "ko": "고마워요, 덕분에 기분 좋아졌어요!",
      "alt": "That really cheered me up."
+    }
+   }
+  },
+  "2026-12-21": {
+   "advice": "할 일이 밀린 날에도\n점심시간 10분은 나를 위해 쓰자",
+   "eng": {
+    "c": {
+     "en": "Keep your eyes on your own paper.",
+     "ko": "눈은 자기 시험지만 봐요.",
+     "alt": "No peeking at your neighbor's paper."
+    },
+    "l": {
+     "en": "Do you have this in another color?",
+     "ko": "이거 다른 색도 있어요?",
+     "alt": "Can I see the blue one?"
+    }
+   }
+  },
+  "2026-12-22": {
+   "advice": "해가 가장 짧은 날,\n오늘은 일찍 불을 끄자",
+   "eng": {
+    "c": {
+     "en": "Grab a marker from the basket.",
+     "ko": "바구니에서 마커 하나씩 가져가요.",
+     "alt": "Take one and pass the rest back."
+    },
+    "l": {
+     "en": "Could you call a taxi for me?",
+     "ko": "택시 좀 불러 주실래요?",
+     "alt": "Where can I catch a taxi?"
+    }
+   }
+  },
+  "2026-12-23": {
+   "advice": "부탁받은 일은\n가능한 날짜부터 먼저 말하자",
+   "eng": {
+    "c": {
+     "en": "Thumbs up if you agree.",
+     "ko": "동의하면 엄지 들어요.",
+     "alt": "Show me a thumbs-up if you understand."
+    },
+    "l": {
+     "en": "What a small world!",
+     "ko": "세상 참 좁네요!",
+     "alt": "I can't believe we ran into each other."
+    }
+   }
+  },
+  "2026-12-24": {
+   "advice": "기대를 조금 낮추면\n오늘이 더 반가워진다",
+   "eng": {
+    "c": {
+     "en": "Let's make holiday cards for our families.",
+     "ko": "가족에게 줄 연말 카드를 만들어 봐요.",
+     "alt": "Let's decorate our classroom together."
+    },
+    "l": {
+     "en": "Do you celebrate Christmas here?",
+     "ko": "여기서도 크리스마스를 보내요?",
+     "alt": "How do you usually spend Christmas?"
+    }
+   }
+  },
+  "2026-12-25": {
+   "advice": "오늘은 할 일 대신\n곁에 있는 사람에게 집중하자",
+   "eng": {
+    "c": {
+     "en": "Keep going. You're doing great.",
+     "ko": "계속해 봐요. 아주 잘하고 있어요.",
+     "alt": "Don't give up now."
+    },
+    "l": {
+     "en": "This is just a little something for you.",
+     "ko": "작은 선물이에요.",
+     "alt": "I hope you like it."
+    }
+   }
+  },
+  "2026-12-26": {
+   "advice": "미뤄 둔 정리 하나만\n토요일 오전에 끝내자",
+   "eng": {
+    "c": {
+     "en": "Fold the paper in half like this.",
+     "ko": "종이를 이렇게 반으로 접어요.",
+     "alt": "Fold it along the dotted line."
+    },
+    "l": {
+     "en": "Could you hold the elevator, please?",
+     "ko": "엘리베이터 좀 잡아 주실래요?",
+     "alt": "Which floor are you going to?"
+    }
+   }
+  },
+  "2026-12-27": {
+   "advice": "새해 계획은 거창하게 말고\n한 줄로 적어 보자",
+   "eng": {
+    "c": {
+     "en": "Whisper the answer to your partner.",
+     "ko": "짝에게 답을 속삭여 말해요.",
+     "alt": "Tell your partner quietly."
+    },
+    "l": {
+     "en": "Can I leave my luggage here?",
+     "ko": "짐 여기 맡겨도 돼요?",
+     "alt": "Can you store my bags until three?"
     }
    }
   }
