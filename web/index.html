@@ -207,6 +207,13 @@ details.how .tip{margin-top:8px;font-size:13px;color:var(--warn)}
 .m-real{margin-top:2px}
 .now-money{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-decoration:none;color:inherit;padding:14px 18px}
 .now-money b{font-size:20px;font-weight:850}
+.todo-row{grid-template-columns:auto 1fr auto auto !important}
+.todo-row.editing{grid-template-columns:1fr auto !important}
+.todo-row.editing input{font:inherit;font-weight:600;border:1.4px solid var(--ink);border-radius:10px;padding:8px 10px;min-width:0}
+.todo-txt{background:none;border:0;padding:4px 0;text-align:left;font:inherit;font-weight:inherit;color:inherit;min-width:0;word-break:keep-all}
+.todo-mv{display:flex;flex-direction:column;gap:2px}
+.todo-mv button{width:32px;height:22px;border:1.3px solid var(--ink);border-radius:7px;background:var(--surface);font-size:11px;line-height:1;color:var(--ink);padding:0}
+.todo-mv button:disabled{opacity:.25}
 .todo-age{display:inline-block;margin-left:4px;padding:0 6px;border:1.4px solid var(--ink,#1F2A3A);border-radius:8px;background:#FFD6C9;font-size:11px;font-weight:700;line-height:17px;vertical-align:1px;text-decoration:none}
 .vc .vc-f{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted)}
 .vc .vc-f input,.vc .vc-f select,.vc .vc-raw input{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
@@ -1506,6 +1513,14 @@ function carryTodos(){
   if(n){ if(!v.todos.some(y=>y.top)){ const f=v.todos.find(y=>!y.done); if(f) f.top=true; } saveDay(d); setTimeout(()=>toast("어제까지 못 한 할 일 "+n+"개를 오늘로 옮겼어요"),900); }
   return n;
 }
+function todoSaveEdit(){
+  const el=document.getElementById("todoEditIn"); if(!el){ S.todoEditing=null; render(); return; }
+  const v=day(today()), x=(v.todos||[]).find(y=>y.id===el.dataset.todoEditin), t=el.value.trim();
+  if(x && t){ x.text=t; saveDay(today()); try{ nativeSync(); }catch(e){} toast("고쳤어요"); }
+  else if(x && !t){ toast("비워 두면 그대로 둘게요 · 지우려면 삭제를 눌러요"); }
+  S.todoEditing=null; render();
+}
+document.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target && ev.target.id==="todoEditIn"){ ev.preventDefault(); todoSaveEdit(); } });
 function todoAge(x){ if(!x.from) return ""; const k=Math.round((parse(today())-parse(x.from))/864e5); return k<=0?"":k===1?"어제부터":(k+1)+"일째"; }
 function todoCard(v){
   const td=v.todos||[];
@@ -1543,7 +1558,10 @@ function heroBody(t,v){
     extra=`<button class="ghost" data-do="${t.id}" data-l="1">조금만 했어요<small>${esc(m.mini)} · +${pts(1)}점</small></button>`;
   } else if(m.kind==="plan"){
     const td=v.todos||[];
-    top=`<div class="todo-edit">${td.map(x=>`<div class="todo-row"><button class="star ${x.top?"on":""}" data-todo-top="${x.id}" aria-label="1순위로 표시" aria-pressed="${!!x.top}">★</button><span>${esc(x.text)}${!x.done&&todoAge(x)?` <small class="todo-age">${todoAge(x)}</small>`:""}</span><button class="btn sm" data-todo-del="${x.id}">삭제</button></div>`).join("")}
+    top=`<div class="todo-edit">${td.map((x,i)=>S.todoEditing===x.id
+      ? `<div class="todo-row editing"><input type="text" id="todoEditIn" value="${esc(x.text)}" enterkeyhint="done" data-todo-editin="${x.id}"><button class="btn primary sm" data-todo-save="${x.id}">저장</button></div>`
+      : `<div class="todo-row"><button class="star ${x.top?"on":""}" data-todo-top="${x.id}" aria-label="1순위로 표시" aria-pressed="${!!x.top}">★</button><button class="todo-txt" data-todo-edit="${x.id}" aria-label="고치기">${esc(x.text)}${!x.done&&todoAge(x)?` <small class="todo-age">${todoAge(x)}</small>`:""}</button><span class="todo-mv"><button data-todo-mv="${x.id}" data-dir="-1" aria-label="위로" ${i===0?"disabled":""}>▲</button><button data-todo-mv="${x.id}" data-dir="1" aria-label="아래로" ${i===td.length-1?"disabled":""}>▼</button></span><button class="btn sm" data-todo-del="${x.id}">삭제</button></div>`).join("")}
+      ${td.length>1?`<p class="small muted" style="margin:2px 0 0">글자를 누르면 고칠 수 있고, ▲▼로 순서를 바꿔요.</p>`:""}
       <div class="todo-add"><input type="text" id="todoIn" placeholder="오늘 할 일 (예: 4학년 학부모 문자 보내기)" enterkeyhint="done"><button class="jmic" data-tmic="1" aria-label="할 일 말로 넣기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg></button><button class="btn primary" data-todo-add="1">추가</button></div>
       <p class="small muted" style="margin:4px 0 0">🎙 여러 개는 “학부모 문자 보내기 <b>그리고</b> 공문 처리”처럼 이어서 말하면 한 번에 들어가요.</p></div>`;
     main=`<button class="big" data-confirm="plan">다 적었어요<small>${td.length?td.length+"개 · ":""}못 한 일은 내일로 넘어가요</small></button>`;
@@ -1779,6 +1797,9 @@ document.addEventListener("click",e=>{
   if(b.dataset.vib){ const cur=vibrateSetting(); cur[b.dataset.vib]=!cur[b.dataset.vib]; S.settings.vibrate=cur; saveSettings(); render(); return; }
   if(b.dataset.todoAdd){ addTodo(); return; }
   if(b.dataset.todoDel){ v.todos=(v.todos||[]).filter(x=>x.id!==b.dataset.todoDel); saveDay(d); render(); return; }
+  if(b.dataset.todoMv){ const a=v.todos||[], i=a.findIndex(x=>x.id===b.dataset.todoMv), j=i+Number(b.dataset.dir); if(i>=0&&j>=0&&j<a.length){ [a[i],a[j]]=[a[j],a[i]]; saveDay(d); try{ nativeSync(); }catch(e){} render(); } return; }
+  if(b.dataset.todoEdit){ S.todoEditing=b.dataset.todoEdit; render(); setTimeout(()=>{ const el=document.getElementById("todoEditIn"); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } },30); return; }
+  if(b.dataset.todoSave){ todoSaveEdit(); return; }
   if(b.dataset.todoTop){ (v.todos||[]).forEach(x=>{ x.top = x.id===b.dataset.todoTop ? !x.top : false; }); saveDay(d); render(); return; }
   if(b.dataset.todoToggle){ const x=(v.todos||[]).find(y=>y.id===b.dataset.todoToggle); if(x){ x.done=!x.done; saveDay(d); render(); const left=v.todos.filter(y=>!y.done).length; toast(x.done?(left?"좋아요 · 남은 일 "+left+"개":"오늘 적은 일을 모두 끝냈어요!"):"다시 남은 일로 돌렸어요"); } return; }
   if(b.dataset.stress){ v.stress=Number(b.dataset.stress); saveDay(d); render(); return; }
