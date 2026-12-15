@@ -75,6 +75,29 @@ object Backup {
         true
     }.getOrDefault(false)
 
+    /** 사진 + 질문을 Claude 앱으로 (없으면 공유 창). 사진은 base64 JPEG, 없으면 글만 */
+    fun askClaude(ctx: Context, jpeg64: String, text: String): Boolean = runCatching {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            putExtra(Intent.EXTRA_TEXT, text)
+            if (jpeg64.isNotEmpty()) {
+                val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
+                dir.listFiles()?.forEach { it.delete() }
+                val f = File(dir, "inbody.jpg")
+                f.writeBytes(android.util.Base64.decode(jpeg64, android.util.Base64.DEFAULT))
+                val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+                type = "image/jpeg"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = android.content.ClipData.newRawUri("inbody", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } else type = "text/plain"
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val claude = Intent(send).setPackage("com.anthropic.claude")
+        if (claude.resolveActivity(ctx.packageManager) != null) ctx.startActivity(claude)
+        else ctx.startActivity(Intent.createChooser(send, "Claude에게 보내기").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    }.getOrDefault(false)
+
     fun read(ctx: Context, uri: Uri): String? = runCatching {
         ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
     }.getOrNull()

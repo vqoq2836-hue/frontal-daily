@@ -464,6 +464,10 @@ class MainActivity : ComponentActivity() {
         fun shareFile(name: String, mime: String, content: String): Boolean =
             Backup.share(this@MainActivity, name, mime, content)
 
+        /** 인바디 사진 + 질문을 Claude 앱으로 보내기 (API 없이 구독으로) */
+        @JavascriptInterface
+        fun askClaude(jpeg64: String, text: String): Boolean = Backup.askClaude(this@MainActivity, jpeg64, text)
+
         /** 인바디 결과지 사진 고르기(갤러리·카메라) */
         @JavascriptInterface
         fun scanInbody() {
