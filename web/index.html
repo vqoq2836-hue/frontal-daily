@@ -2213,22 +2213,16 @@ async function moneyLoad(){
     }
     M.meta.review=keep; M.meta.catv=CATV; moneySaveMeta();
   }
-  /* 2026-12-15 '경조사·선물' 항목 분리 + '어떤 항목인지 골라 주세요' 대기 건은 바로 기록 */
+  /* 2026-12-15 '경조사·선물' 항목 분리 */
   if((M.meta.giftv||1)<2){
     const GIFT=MONEY_CATS.find(c=>c.id==="gift").kw.map(k=>k.toUpperCase());
     const isGift=t=>{ const h=(String(t.merchant||"")+" "+String(t.body||"")).toUpperCase(); return GIFT.some(k=>h.includes(k)); };
-    let g=0, r=0;
+    let g=0;
     for(const [ym,m] of Object.entries(M.months)){ let ch=false; for(const t of m.tx){ if(t.type==="out"&&t.cat==="social"&&isGift(t)){ t.cat="gift"; ch=true; g++; } } if(ch) moneySaveMonth(ym); }
     for(const [k,v] of Object.entries(M.meta.rules||{})) if(v&&v.cat==="social"&&isGift({merchant:k})) v.cat="gift";
-    const keep=[];
-    for(const x of (M.meta.review||[])){
-      if(x.tx&&x.tx.cat==="social") x.tx.cat="gift";
-      const onlyCat=x.reasons.length===1&&/항목/.test(x.reasons[0]);
-      if(onlyCat && !x.ask){ const ym=ymOf(x.tx.date); await moneyLoadMonth(ym); M.months[ym].tx.push(x.tx); moneySaveMonth(ym); r++; }
-      else { x.reasons=x.reasons.filter(z=>!/어떤 항목인지/.test(z)); if(x.reasons.length||x.ask) keep.push(x); else { const ym=ymOf(x.tx.date); await moneyLoadMonth(ym); M.months[ym].tx.push(x.tx); moneySaveMonth(ym); r++; } }
-    }
-    M.meta.review=keep; M.meta.giftv=2; moneySaveMeta();
-    if(g||r) setTimeout(()=>toast((g?"선물·경조사 "+g+"건을 새 항목으로 옮겼어요":"")+(g&&r?" · ":"")+(r?"항목 확인 대기 "+r+"건을 바로 기록했어요":"")),2400);
+    for(const x of (M.meta.review||[])) if(x.tx&&x.tx.cat==="social"&&isGift(x.tx)) x.tx.cat="gift";
+    M.meta.giftv=2; moneySaveMeta();
+    if(g) setTimeout(()=>toast("선물·경조사 "+g+"건을 새 항목으로 옮겼어요"),2400);
   }
   /* 입금을 지출로 잘못 읽은 자동 기록 바로잡기: 저장해 둔 원문 문자로 다시 판단 (직접 수입/지출을 바꾼 건 그대로) */
   if((M.meta.dirv||1)<2){
@@ -2390,7 +2384,7 @@ async function moneyIngest(arr, label){
     const cat=guessCat(p, M.meta.rules), rule=M.meta.rules[p.merchant]||{};
     const reasons=moneyJudge(s,p);
     if(dup==="similar") reasons.push("비슷한 시각에 같은 금액이 이미 기록돼 있어요");
-    /* 항목을 몰라도 묻지 않고 '기타'로 바로 기록 (나중에 눌러서 바꾸면 그 가게는 다음부터 그 항목) */
+    if(cat==="etc" || cat==="inetc") reasons.push("어떤 항목인지 골라 주세요");
     /* 택시 결제·환불은 확인 없이 넣고 바로 선결제 정리(최종 결제만 남김) */
     const isTaxi=moneyIsTaxi({merchant:p.merchant, body:s.body}); if(isTaxi) reasons.length=0;
     let ask=null;
@@ -2668,7 +2662,7 @@ function moneyEditor(){
     <label class="vc-f"><span>메모</span><input type="text" id="mMemo" value="${esc(e.memo||"")}" placeholder="선택"></label>
     ${e.type!=="in"?`<label class="m-ck"><input type="checkbox" id="mFix" ${e.merchant&&((S.money.meta.fixedAdd||{})[moneyFixKey(e)]||moneyFixedList().some(f=>f.key===moneyFixKey(e)))?"checked":""}><span>매달 나가는 고정지출 (이번 달 쓸 돈에서 미리 빼기)</span></label>`:""}
     <label class="m-ck"><input type="checkbox" id="mExcl" ${e.excluded?"checked":""}><span>통계에서 빼기 (내 계좌끼리 옮긴 돈 등)</span></label>
-    ${e.merchant?`<label class="m-ck"><input type="checkbox" id="mRule" ${e.rule!==false?"checked":""}><span>‘${esc(e.merchant)}’은 앞으로도 이렇게 분류</span></label>`:""}
+    ${e.merchant?`<label class="m-ck"><input type="checkbox" id="mRule" ${e.rule===true?"checked":""}><span>‘${esc(e.merchant)}’은 앞으로도 이렇게 분류</span></label>`:""}
     ${e.body?`<p class="small muted m-body">문자: ${esc(e.body)}</p>`:""}
     <div class="row"><button class="btn primary" data-m="save">저장</button>${e.id?`<button class="btn" data-m="del">삭제</button>`:""}<button class="btn" data-m="close">닫기</button></div></div>`;
 }
@@ -2826,7 +2820,7 @@ async function moneyHandle(b){
         await record(x); toast(c==="biz"?"부업 지출로 기록했어요 · 생활비에는 안 들어가요":c==="self"?"내 계좌 이동으로 기록했어요 · 통계에서 빠져요":"생활비로 기록했어요"); } }
     else if(a==="rvNo"){ const x=take(arg); if(x){ (M.meta.deleted=M.meta.deleted||[]).push(x.id); toast("기록하지 않았어요"); } }
     else if(a==="rvSrc"){ const x=R.find(y=>y.id===arg); if(x){ M.meta.srcRules[x.src]=b.dataset.c; take(arg); if(b.dataset.c==="auto"){ await record(x); toast("이 앱 알림은 다음부터 바로 기록해요"); } else { (M.meta.deleted=M.meta.deleted||[]).push(x.id); toast("이 앱 알림은 다음부터 무시해요"); } } }
-    else if(a==="rvEdit"){ const x=R.find(y=>y.id===arg); if(x){ M.view="cal"; M.sel=x.tx.date; M.ym=ymOf(x.tx.date); await moneyLoadMonth(M.ym); M.edit=Object.assign({rule:true, fromReview:x.id}, clone(x.tx), {id:null, amount:Math.abs(x.tx.amount)}); render(); window.scrollTo(0,0); return; } }
+    else if(a==="rvEdit"){ const x=R.find(y=>y.id===arg); if(x){ M.view="cal"; M.sel=x.tx.date; M.ym=ymOf(x.tx.date); await moneyLoadMonth(M.ym); M.edit=Object.assign({rule:false, fromReview:x.id}, clone(x.tx), {id:null, amount:Math.abs(x.tx.amount)}); render(); window.scrollTo(0,0); return; } }
     moneySaveMeta(); render(); return;
   }
   if(a==="appinfo"){ try{ NATIVE.openAppInfo(); }catch(e){} return; }
@@ -2841,7 +2835,7 @@ async function moneyHandle(b){
   if(a==="budget"){ M.budgetEdit=!M.budgetEdit; render(); return; }
   if(a==="budgetSave"){ const el=document.getElementById("mBudget"); M.meta.budget=Math.max(0,parseInt(String(el?el.value:"").replace(/[^\d]/g,""),10)||0); M.budgetEdit=false; moneySaveMeta(); toast(M.meta.budget?"예산을 "+won(M.meta.budget)+"원으로 정했어요":"예산을 껐어요"); render(); return; }
   if(a==="new"){ M.edit={id:null, type:"out", amount:0, merchant:"", cat:"food", memo:"", date:M.sel||today(), excluded:false, rule:false}; render(); return; }
-  if(a==="open"){ if(M.edit&&M.edit.id===arg){ M.edit=null; render(); return; } const f=mFind(arg); if(!f) return; M.edit=Object.assign({rule:true},clone(f.t)); render(); return; }
+  if(a==="open"){ if(M.edit&&M.edit.id===arg){ M.edit=null; render(); return; } const f=mFind(arg); if(!f) return; M.edit=Object.assign(clone(f.t),{rule:false}); render(); return; }
   if(a==="close"){ M.edit=null; render(); return; }
   if(a==="etype"){ mRead(); if(M.edit.type!==arg){ M.edit.type=arg; M.edit.cat=arg==="in"?"inetc":"etc"; if(M.edit.id){ const g=guessCat(Object.assign({},M.edit,{type:arg}),M.meta.rules); M.edit.cat=g; } else M.edit.cat=arg==="in"?"salary":"food"; } render(); return; }
   if(a==="ecat"){ mRead(); M.edit.cat=arg; render(); return; }
