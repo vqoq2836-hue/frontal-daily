@@ -16,7 +16,7 @@ import java.io.ByteArrayOutputStream
 
 /** 인바디 결과지 사진 → 폰 안에서 글자 인식(인터넷 없이) → 줄마다 글자와 위치를 화면으로 넘김 */
 object InbodyScan {
-    private fun load(ctx: Context, uri: Uri, maxSide: Int): Bitmap? = runCatching {
+    fun load(ctx: Context, uri: Uri, maxSide: Int): Bitmap? = runCatching {
         if (Build.VERSION.SDK_INT >= 28) {
             val src = ImageDecoder.createSource(ctx.contentResolver, uri)
             ImageDecoder.decodeBitmap(src) { dec, info, _ ->
@@ -35,12 +35,19 @@ object InbodyScan {
         }
     }.getOrNull()
 
-    private fun jpeg64(bmp: Bitmap, maxSide: Int): String {
+    fun jpeg64(bmp: Bitmap, maxSide: Int): String {
         val s = maxOf(bmp.width, bmp.height).toFloat() / maxSide
         val b = if (s > 1f) Bitmap.createScaledBitmap(bmp, (bmp.width / s).toInt(), (bmp.height / s).toInt(), true) else bmp
         val out = ByteArrayOutputStream()
         b.compress(Bitmap.CompressFormat.JPEG, 80, out)
         return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    }
+
+    /** 음식 사진: 글자 인식 없이 줄인 사진만 */
+    fun photo(ctx: Context, uri: Uri?): String {
+        if (uri == null) return JSONObject().put("error", "cancel").toString()
+        val bmp = load(ctx, uri, 1600) ?: return JSONObject().put("error", "decode").toString()
+        return JSONObject().put("img", runCatching { jpeg64(bmp, 1280) }.getOrDefault("")).toString()
     }
 
     fun run(ctx: Context, uri: Uri?, done: (String) -> Unit) {

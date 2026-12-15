@@ -3039,6 +3039,11 @@ window.onNativeHealth = function(str){
   setTimeout(()=>{ const f=document.getElementById("healthFrame"); try{ f&&f.contentWindow&&f.contentWindow.onStepsUpdated&&f.contentWindow.onStepsUpdated(); }catch(e){} },300);
 };
 /* 인바디 사진 글자 인식 결과 → 건강 탭으로 */
+/* 음식 사진 · Claude가 알려준 칼로리 줄 → 건강 탭으로 (건강 탭이 아직 안 열렸으면 열고 넘김) */
+function toHealth(fn,arg){ const f=document.getElementById("healthFrame"); if(f&&f.contentWindow&&f.contentWindow[fn]){ try{ f.contentWindow[fn](arg); }catch(e){} return; } window.__healthPending={fn,arg}; if(location.hash!=="#health") location.hash="#health"; }
+window.__takeHealthPending=function(){ const p=window.__healthPending; window.__healthPending=null; return p; };
+window.onNativeFoodPhoto = function(json){ toHealth("onFoodPhoto",json); };
+window.onNativeClip = function(text){ toHealth("onClip",text); };
 window.onNativeInbody = function(json){ const f=document.getElementById("healthFrame"); try{ f&&f.contentWindow&&f.contentWindow.onInbody&&f.contentWindow.onInbody(json); }catch(e){} };
 window.onNativeHealthPermission = function(ok){
   if(ok){ S.health.msg=""; toast("삼성헬스와 연결했어요"); readHealth(); }

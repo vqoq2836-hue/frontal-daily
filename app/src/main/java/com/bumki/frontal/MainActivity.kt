@@ -69,6 +69,32 @@ class MainActivity : ComponentActivity() {
             InbodyScan.run(this, uri) { json -> js("window.onNativeInbody && window.onNativeInbody(" + JSONObject.quote(json) + ")") }
         }
 
+    /** 음식 사진 고르기 → 줄인 사진을 건강 탭으로 (Claude 앱에 칼로리 물어보기용) */
+    private val foodPicker =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            lifecycleScope.launch {
+                val json = withContext(Dispatchers.IO) { InbodyScan.photo(this@MainActivity, uri) }
+                js("window.onNativeFoodPhoto && window.onNativeFoodPhoto(" + JSONObject.quote(json) + ")")
+            }
+        }
+
+    /** Claude 앱에서 복사해 온 '[범키음식] …' 줄을 앱으로 돌아올 때 읽어 건강 탭에 넘김 */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus || !::web.isInitialized) return
+        runCatching {
+            val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            val clip = cm.primaryClip ?: return
+            if (clip.itemCount == 0) return
+            val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return
+            if (!text.contains("[범키음식]")) return
+            val prefs = getSharedPreferences("food_clip", MODE_PRIVATE)
+            if (prefs.getString("last", "") == text) return
+            prefs.edit().putString("last", text).apply()
+            js("window.onNativeClip && window.onNativeClip(" + JSONObject.quote(text) + ")")
+        }
+    }
+
     /** 음성 인식 결과를 돌려줄 JS 함수 이름 (일정 넣기 = onNativeVoice, 밤 영어 = onNativeEngVoice) */
     private var voiceCb = "onNativeVoice"
 
@@ -467,6 +493,12 @@ class MainActivity : ComponentActivity() {
         /** 인바디 사진 + 질문을 Claude 앱으로 보내기 (API 없이 구독으로) */
         @JavascriptInterface
         fun askClaude(jpeg64: String, text: String): Boolean = Backup.askClaude(this@MainActivity, jpeg64, text)
+
+        /** 음식 사진 고르기 */
+        @JavascriptInterface
+        fun pickFoodPhoto() {
+            runOnUiThread { runCatching { foodPicker.launch("image/*") } }
+        }
 
         /** 인바디 결과지 사진 고르기(갤러리·카메라) */
         @JavascriptInterface

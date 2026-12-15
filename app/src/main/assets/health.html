@@ -522,14 +522,14 @@ function fsFind(){
   return {mine,db};
 }
 function fsHtml(){
-  if(!fsNorm(fsQ)) return '<div class="tiny mut">먹은 음식 이름을 치면 1회량 칼로리·단백질이 바로 나와요. 탭하면 양을 고르고 오늘 식단에 더해져요.</div>';
+  if(!fsNorm(fsQ)) return '<div class="tiny mut">먹은 음식 이름을 치면 1회량 칼로리·단백질이 바로 나와요. 목록에 없으면 Claude에게 물어볼 수 있어요.</div><button class="btn sec" data-fcphoto="1" style="margin-top:10px;padding:10px;font-size:13px">📷 음식 사진으로 칼로리 물어보기</button>';
   const {mine,db}=fsFind();
   const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let h='';
   if(mine.length) h+='<div class="tiny mut" style="margin:2px 0 6px;font-weight:700">내 음식</div><div class="foodgrid">'+mine.map(([f,i])=>`<button class="food" data-fs="m|${i}"><div class="fn">${esc2(f.name)}</div><div class="fu">${esc2(f.unit)} · <b>${f.kcal}kcal</b> · 단백질 ${f.p}g</div></button>`).join('')+'</div>';
   if(db.length) h+='<div class="tiny mut" style="margin:10px 0 6px;font-weight:700">음식 사전 (어림값)</div><div class="foodgrid">'+db.map(([f,i])=>`<button class="food" data-fs="k|${i}"><div class="fn">${esc2(f[0])}</div><div class="fu">${esc2(f[1])} · <b>${f[2]}kcal</b> · 단백질 ${f[3]}g</div></button>`).join('')+'</div>';
-  if(!mine.length&&!db.length) h+=`<div class="tiny mut" style="margin-bottom:8px">"${esc2(fsQ)}"은(는) 사전에 없어요. 포장지 영양성분표를 보고 직접 등록하면 다음부터 검색돼요.</div>`;
-  h+=`<button class="vbtn" data-fsnew="1" style="margin-top:10px">+ "${esc2(fsQ)}" 직접 등록</button>`;
+  if(!mine.length&&!db.length) h+=`<div class="tiny mut" style="margin-bottom:4px">"${esc2(fsQ)}"은(는) 목록에 없어요.</div>`;
+  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-fcask="1" style="width:auto;flex:1;padding:10px;font-size:13px">💬 "${esc2(fsQ)}" 칼로리 물어보기</button><button class="btn sec" data-fcphoto="1" style="width:auto;padding:10px;font-size:13px">📷 사진으로</button></div><button class="vbtn" data-fsnew="1" style="margin-top:10px">+ 직접 등록</button>`;
   return h;
 }
 /* 운동 칼로리: MET 기준 (kcal/분 = MET×3.5×체중kg÷200), 체중은 최근 인바디 기록 */
@@ -578,6 +578,7 @@ function fsBind(){
     if(idx<0){ S.foods.push({name:f[0],unit:f[1],kcal:f[2],p:f[3],c:f[4],f:f[5]}); idx=S.foods.length-1; save(S); }
     openPortion(idx);
   });
+  fcBind();
   document.querySelectorAll('[data-fsnew]').forEach(b=>b.onclick=()=>{ addFoodFlow(); const n=document.getElementById('fmName'); if(n) n.value=fsQ; });
 }
 function viewDiet(){
@@ -600,7 +601,7 @@ function viewDiet(){
     return `<button class="food" data-add="${i}"><div class="fn">${fd.name}</div><div class="fu">${fd.unit} · ${fd.kcal}kcal</div></button>`;
   }).join('');
   return `<div class="hd"><h1>식단</h1><div class="sub">${fmtDate(todayISO())}</div></div>
-  <div class="wrap">
+  <div class="wrap">${fcCard()}
     <div class="card">
       <div class="row sp"><h2>오늘 합계</h2><span class="badge ${t.kcal>KT?'':'ok'}">${Math.round(t.kcal)} / ${KT}kcal</span></div>
       <div class="prog" style="margin-top:10px"><div style="width:${kpct}%"></div></div>
@@ -969,11 +970,82 @@ function syncSteps(){
 }
 window.onStepsUpdated=function(){ if(syncSteps()&&(tab==='prog'||tab==='today')) render(); };
 
+/* ===================== 목록에 없는 음식: Claude에게 칼로리 묻기 ===================== */
+/* API 키가 있으면 앱 안에서 바로 받아 오고, 없으면 Claude 앱으로 보내고 복사해 오면 읽음 */
+const AI_KEY='health-ai-key'; /* 백업에는 안 들어가게 앞머리 없이 */
+function aiKey(){ try{ return localStorage.getItem(AI_KEY)||''; }catch(e){ return ''; } }
+let fcPending=null, fcBusy=false;
+const FC_FMT='[범키음식] 음식이름 | 1회량(예: 1그릇 350g) | 칼로리숫자 | 단 단백질g | 탄 탄수화물g | 지 지방g';
+function fcPrompt(name, hasImg){
+  return `${hasImg?'이 사진 속 음식':'"'+name+'"'}의 칼로리와 영양성분을 알려 줘.${hasImg&&name?' (메모: '+name+')':''}
+한국에서 흔한 1인분 기준으로, ${hasImg?'사진에 보이는 양을 어림해서, 음식이 여러 개면 각각':'가장 흔한 1회량으로'} 알려 줘.
+답 맨 끝에 음식마다 한 줄씩, 꼭 이 형식 그대로 써 줘 (숫자만, 단위 빼고):
+${FC_FMT}`;
+}
+function fcParse(text){
+  const out=[]; const re=/\[범키음식\]\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([\d.,]+)\s*(?:kcal)?\s*\|\s*단\s*([\d.]+)\s*g?\s*\|\s*탄\s*([\d.]+)\s*g?\s*\|\s*지\s*([\d.]+)/g; let m;
+  while((m=re.exec(String(text)))){ out.push({name:m[1].trim(), unit:m[2].trim(), kcal:Math.round(+m[3].replace(/,/g,'')), p:+m[4], c:+m[5], f:+m[6], custom:true, ai:true}); }
+  return out;
+}
+function fcShow(items){
+  if(!items.length){ toast('칼로리 줄을 찾지 못했어요'); return; }
+  fcPending=items; fcBusy=false; tab='diet'; render(); window.scrollTo(0,0);
+}
+window.onClip=function(text){ fcShow(fcParse(text)); };
+window.onFoodPhoto=function(json){ let r={}; try{ r=JSON.parse(json); }catch(e){} if(!r.img){ if(r.error!=='cancel') toast('사진을 읽지 못했어요'); return; } fcAsk(fsQ.trim(), r.img); };
+async function fcAsk(name, img){
+  const key=aiKey();
+  if(!key){ /* Claude 앱으로 */
+    const N=(window.parent&&parent.NativeApp)||window.NativeApp;
+    const text=fcPrompt(name,!!img);
+    if(N&&N.askClaude){ let ok=false; try{ ok=N.askClaude(img||'',text); }catch(e){} if(ok){ toast('Claude 답의 [범키음식] 줄을 복사해서 돌아오세요'); return; } }
+    try{ await navigator.clipboard.writeText(text); toast('질문을 복사했어요 · Claude 앱에 붙여 넣으세요'); }catch(e){ toast('보내지 못했어요'); }
+    return;
+  }
+  fcBusy=true; fcPending=null; tab='diet'; render();
+  try{
+    const content=[]; if(img) content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:img}});
+    content.push({type:'text',text:fcPrompt(name,!!img)+'\n설명은 한두 줄만.'});
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:img?'claude-sonnet-5-5':'claude-haiku-5-5',max_tokens:600,messages:[{role:'user',content}]})});
+    const j=await res.json();
+    if(!res.ok) throw new Error((j.error&&j.error.message)||('HTTP '+res.status));
+    const items=fcParse((j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n'));
+    fcBusy=false; if(!items.length){ render(); toast('답에서 숫자를 못 찾았어요 · 다시 눌러 주세요'); return; }
+    fcShow(items);
+  }catch(e){ fcBusy=false; render(); toast('물어보지 못했어요: '+String(e.message||e).slice(0,60)); }
+}
+function fcCard(){
+  if(fcBusy) return `<div class="card" style="box-shadow:4px 4px 0 var(--ye)"><h2>💬 Claude에게 묻는 중…</h2><div class="tiny mut" style="margin-top:6px">몇 초면 칼로리가 들어와요</div></div>`;
+  if(!fcPending) return '';
+  const rows=fcPending.map(x=>`<div class="log"><div><div class="small" style="font-weight:700">${x.name} <span class="mut">${x.unit}</span></div><div class="tiny mut">단백질 ${x.p}g · 탄수 ${x.c}g · 지방 ${x.f}g</div></div><b class="small">${x.kcal}kcal</b></div>`).join('');
+  return `<div class="card" style="box-shadow:4px 4px 0 var(--ye)">
+    <div class="row sp" style="margin-bottom:6px"><h2>Claude가 알려준 칼로리</h2><button class="qbtn" id="fcNo">✕</button></div>
+    ${rows}
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="fcEat" style="padding:11px;font-size:14px">오늘 식단에 넣기</button><button class="btn sec" id="fcKeep" style="padding:11px;font-size:14px;flex:none;width:auto">목록에만 저장</button></div>
+    <div class="tiny mut" style="margin-top:8px">넣은 음식은 내 음식 목록에도 저장돼서 다음부터 검색에 나와요.</div></div>`;
+}
+function fcSaveFoods(){ fcPending.forEach(x=>{ const i=S.foods.findIndex(f=>f.name===x.name); if(i>=0) S.foods[i]={...S.foods[i],...x}; else S.foods.push({...x}); }); }
+function fcBind(){
+  const no=document.getElementById('fcNo'); if(no) no.onclick=()=>{ fcPending=null; render(); };
+  const eat=document.getElementById('fcEat'); if(eat) eat.onclick=()=>{ fcSaveFoods(); const list=todayDiet(); fcPending.forEach(x=>list.push({...x,qty:1})); const n=fcPending.length; fcPending=null; save(S); render(); toast(n+'개를 오늘 식단에 넣었어요'); };
+  const kp=document.getElementById('fcKeep'); if(kp) kp.onclick=()=>{ fcSaveFoods(); const n=fcPending.length; fcPending=null; save(S); render(); toast(n+'개를 목록에 저장했어요'); };
+  document.querySelectorAll('[data-fcask]').forEach(b=>b.onclick=()=>fcAsk(fsQ.trim(),''));
+  document.querySelectorAll('[data-fcphoto]').forEach(b=>b.onclick=()=>{ const N=(window.parent&&parent.NativeApp)||window.NativeApp; if(N&&N.pickFoodPhoto){ try{ N.pickFoodPhoto(); }catch(e){} } else toast('앱에서만 사진을 고를 수 있어요'); });
+  const ks=document.getElementById('aiKeySave'); if(ks) ks.onclick=()=>{ const v=document.getElementById('aiKeyIn').value.trim(); if(v.startsWith('•')){ toast('바뀐 게 없어요'); return; } try{ if(v) localStorage.setItem(AI_KEY,v); else localStorage.removeItem(AI_KEY);}catch(e){} render(); toast(v?'API 키를 저장했어요 · 이제 바로 받아 와요':'API 키를 지웠어요 · Claude 앱으로 보내기로 돌아가요'); };
+}
+
 function viewMore(){
   return `<div class="hd"><h1>설정</h1></div><div class="wrap">
     <div class="card">
       <h2 style="margin-bottom:4px">데이터 백업</h2>
       <div class="small sub">운동·식단 기록은 범키데일리 백업(기록 탭 → 백업)에 같이 저장돼요.</div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:4px">⚡ 칼로리 바로 받아 오기 (선택)</h2>
+      <div class="small sub" style="margin-bottom:10px">Claude API 키를 넣으면 목록에 없는 음식을 물을 때 Claude 앱을 거치지 않고 몇 초 만에 숫자가 바로 들어와요. 한 번 묻는 데 1~10원 정도예요. 비워 두면 Claude 앱으로 보내는 방식(무료)으로 돼요. 키는 이 폰에만 저장되고 백업에는 안 들어가요.</div>
+      <input class="inp" id="aiKeyIn" type="password" placeholder="sk-ant-..." value="${aiKey()?'••••••••':''}" style="text-align:left;margin-bottom:8px" onfocus="if(this.value.startsWith('•'))this.value=''">
+      <button class="btn sec" id="aiKeySave" style="padding:10px;font-size:13px">${aiKey()?'키 바꾸기 / 지우기(비우고 저장)':'키 저장'}</button>
     </div>
     <div class="card">
       <h2 style="margin-bottom:4px">프로그램</h2>
@@ -1201,6 +1273,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&checkDat
 window.addEventListener('focus',()=>{ if(checkDate()&&tab==='today') render(); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) window.onStepsUpdated(); });
 syncSteps();
+setTimeout(()=>{ try{ const p=parent.__takeHealthPending&&parent.__takeHealthPending(); if(p&&window[p.fn]) window[p.fn](p.arg); }catch(e){} },50);
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab; if(b.dataset.tab==='today')showPicker=true; render();});
 render();
 </script>
