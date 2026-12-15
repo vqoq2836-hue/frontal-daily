@@ -288,7 +288,8 @@ details.how .tip{margin-top:8px;font-size:13px;color:var(--warn)}
 
 /* ---- 탭 ---- */
 nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;width:min(440px,calc(100% - 28px));border-radius:24px;padding:6px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--edge);box-shadow:0 10px 30px -10px rgba(16,40,28,.22),var(--sh-0)}
-nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+nav.tabs .in{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+#healthFrame{position:fixed;left:0;top:0;width:100%;height:calc(100% - 96px - env(safe-area-inset-bottom,0px));border:0;z-index:4;background:#F7F6F2}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:18px;font-size:11px;color:var(--faint);text-decoration:none;font-weight:700}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--g700);background:var(--g50)}
@@ -665,6 +666,7 @@ nav.tabs a[aria-current="page"]{color:var(--ink)!important;background:var(--ye)!
   <a href="#day" data-tab="day"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 7h12M6 12h9M6 17h11"/></svg>하루</a>
   <a href="#money" data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>돈</a>
   <a href="#routine" data-tab="routine"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/><circle cx="18" cy="17" r="2"/></svg>루틴</a>
+  <a href="#health" data-tab="health"><svg viewBox="0 0 24 24"><path d="M4 12h3l2-5 4 10 2-5h5"/></svg>건강</a>
   <a href="#history" data-tab="history"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>기록</a>
 </div></nav>
 
@@ -1784,6 +1786,15 @@ function render(){
   if(S.loaded) carryTodos();
   applySky();
   const app=document.getElementById("app"), t=S.tab;
+  /* 건강(운동·식단)은 따로 만든 화면을 그대로 띄워 둠: 탭을 옮겨도 입력 중인 세트가 안 사라지게 */
+  let hf=document.getElementById("healthFrame");
+  if(t==="health"){
+    if(!hf){ hf=document.createElement("iframe"); hf.id="healthFrame"; hf.title="건강"; hf.src="health.html"; document.body.appendChild(hf); }
+    hf.hidden=false; app.innerHTML="";
+    document.querySelectorAll("nav.tabs a").forEach(a=>{ if(a.dataset.tab===t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    return;
+  }
+  if(hf) hf.hidden=true;
   app.innerHTML = t==="history"?renderHistory()+renderWhy(): t==="money"?renderMoney(): t==="routine"?renderRoutine(): t==="day"?renderDay(): renderNow();
   document.querySelectorAll("nav.tabs a").forEach(a=>{ if(a.dataset.tab===t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   autoGrow();
@@ -3198,7 +3209,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !document.getEle
 
 
 /* ---------- 탭 ---------- */
-const TABS=["now","day","money","routine","history"];
+const TABS=["now","day","money","routine","health","history"];
 function route(){ let h=(location.hash||"").replace("#",""); if(h==="today") h="now"; S.tab=TABS.includes(h)?h:"now"; if(S.loaded){ render(); window.scrollTo(0,0); } }
 window.addEventListener("hashchange",route);
 
