@@ -13,12 +13,6 @@
   --acc:#D85A30;--acc2:#FAECE7;--accd:#993C1D;
   --ok:#1D9E75;--okbg:#E1F5EE;--blue:#378ADD;--bluebg:#E6F1FB;
 }
-@media(prefers-color-scheme:dark){:root{
-  --bg:#1A1A18;--card:#242422;--line:#333330;--line2:#3D3D3A;
-  --ink:#EDEBE3;--sub:#B0AEA4;--mut:#7A7972;
-  --acc:#E8734A;--acc2:#3A2318;--accd:#F0997B;
-  --ok:#4FC79E;--okbg:#123028;--blue:#5BA0E8;--bluebg:#14283C;
-}}
 html,body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
 body{padding-bottom:72px;max-width:520px;margin:0 auto;min-height:100vh}
 .hd{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line)}
@@ -147,23 +141,79 @@ a.link{color:var(--acc);font-weight:600;text-decoration:none}
 .modal .mb button{flex:1;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .modal .mb .no{background:var(--bg);color:var(--ink);border:1px solid var(--line2)}
 .modal .mb .yes{background:var(--acc);color:#fff}
-/* 범키데일리 '건강' 탭 안에서: 메뉴를 위로 */
-body{padding-bottom:24px}
-.nav{position:sticky;top:0;bottom:auto;border-top:none;border-bottom:1px solid var(--line);padding-bottom:0}
-.nav button{flex-direction:row;justify-content:center;gap:5px;font-size:13px;padding:11px 0 10px}
-.nav .ic{font-size:15px}
-.nav button.on{box-shadow:inset 0 -2px 0 var(--acc)}
-.hd{position:static}
-.toast{bottom:24px}
+/* ===== 범키데일리 리소 판화 테마에 맞춤: 크림 종이 + 남색 잉크 + 그린·코랄·노랑 ===== */
+@font-face{font-family:"Pretendard Variable";src:url("fonts/PretendardVariable.woff2") format("woff2-variations"),url("fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:swap}
+:root,:root{color-scheme:light;
+  --g50:#E8F5EE;--g200:#A9DDC3;--g300:#7FCBA8;--g500:#43B489;--g700:#1F7F5B;
+  --co:#FF6F59;--co2:#FFB8A6;--co3:#FFD6C9;--ye:#FFD36E;
+  --bg:#F3EFE6;--card:#FFFDF8;--card2:#F6F1E6;--line:rgba(31,42,58,.16);--line2:rgba(31,42,58,.45);
+  --ink:#1F2A3A;--sub:#5E6573;--mut:#8E93A0;
+  --acc:#FF6F59;--acc2:#FFD6C9;--accd:#1F2A3A;--ok:#1F7F5B;--okbg:#E8F5EE;--blue:#1F2A3A;--bluebg:#D3E8F8;
+  --bw:1.6px;--grain:none}
+html,body{background:var(--grain),var(--bg);background-size:160px;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.015em}
+body{max-width:none;padding:0 0 24px}
+.hd{background:transparent;border:0;padding:16px 18px 6px}
+.hd h1{font-size:24px;font-weight:850;letter-spacing:-.04em;text-shadow:2px 2px 0 var(--g200)}
+.hd .sub{color:var(--sub);font-size:13px}
+.wrap{padding:12px 14px 0}
+h2{font-weight:800;letter-spacing:-.03em}
+.card{background:var(--grain),var(--card);background-size:160px;border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--g500);margin-bottom:16px}
+.nav{position:sticky;top:8px;margin:8px 12px 0;width:auto;max-width:none;background:var(--card)!important;border:var(--bw) solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);padding:5px;gap:2px}
+.nav button{color:var(--sub);font-weight:700;border-radius:15px;padding:8px 0}
+.nav button.on{color:var(--ink);background:var(--ye);box-shadow:inset 0 0 0 1.3px var(--ink)}
+.btn{background:var(--g500);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);font-weight:800}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);opacity:1}
+.btn.sec,.btn.gh{background:var(--card);color:var(--ink);border:1.3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.5}
+.pill{background:var(--card);border:1.3px solid var(--ink);border-radius:14px;box-shadow:2px 2px 0 var(--g500)}
+.pill.on{background:var(--ye);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.pill.on .p1,.pill.on .p2{color:var(--ink)}
+.badge{background:var(--ye);color:var(--ink);border:1.2px solid var(--ink);border-radius:8px;font-weight:700}
+.badge.ok{background:var(--g500);color:var(--ink)}
+.badge.blue{background:var(--bluebg);color:var(--ink)}
+.fp{background:var(--card);border:1.2px solid var(--ink);color:var(--ink)}
+.fp.on{background:var(--g500);border-color:var(--ink);color:var(--ink)}
+.seg{background:var(--card2);border:1.3px solid var(--ink);color:var(--sub)}
+.seg.on{background:var(--g500);border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1.3px var(--ink)}
+.vsw button{background:var(--card);border:1.2px solid var(--ink);color:var(--ink)}
+.vsw button.on,.pchip.on{background:var(--g500);border-color:var(--ink);color:var(--ink)}
+.pchip{background:var(--card);border:1.2px solid var(--ink)}
+.food{background:var(--card);border:1.3px solid var(--ink);border-radius:13px;box-shadow:2px 2px 0 var(--g300)}
+.food:active{background:var(--ye);border-color:var(--ink);transform:translate(1px,1px)}
+.food .fu b{color:var(--ink)}
+.food.editing{border-color:var(--co)}
+.fdel{background:var(--co);color:var(--ink);border:1.2px solid var(--ink);box-shadow:none}
+.vbtn{background:var(--co3);color:var(--ink);border:1.2px solid var(--ink);font-weight:700}
+.qbtn{background:var(--card);border:1.2px solid var(--ink);color:var(--ink)}
+.addset{border:1.3px dashed var(--ink);color:var(--ink);background:transparent}
+.inp{background:var(--card);border:1.3px solid var(--line2);color:var(--ink)}
+.inp:focus{border-color:var(--ink);box-shadow:3px 3px 0 var(--g300)}
+.ck{border:1.6px solid var(--ink);border-radius:7px;background:var(--card)}
+.ck.on{background:var(--g500);border-color:var(--ink);color:var(--ink)}
+.prog,.mac .mbar{height:9px;background:var(--card2);border:1.2px solid var(--ink);border-radius:6px}
+.prog>div,.mac .mbar>div{background:var(--g500)!important;border-radius:0}
+.stat .b{background:var(--card);border:1.3px solid var(--ink);box-shadow:2px 2px 0 var(--g300)}
+.stat .v{font-weight:850;letter-spacing:-.03em}
+.mac .mv{font-weight:850;letter-spacing:-.03em}
+.note{background:var(--co3);color:var(--ink);border:1.3px solid var(--ink)}
+.prevn{color:var(--ink);font-weight:700}.pr,.upv{color:var(--g700)}
+.log{border-bottom:1.2px dashed var(--line)}
+.chart .bar{background:var(--g500);border:1.2px solid var(--ink);border-radius:4px 4px 0 0}
+.chart .bar span{color:var(--ink)}
+.sel-ex,select.wk{background:var(--card);border:1.3px solid var(--line2)}
+.toast{background:var(--ink);color:var(--card);box-shadow:3px 3px 0 var(--g500)}
+.modal .box2{background:var(--card);border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--g500)}
+.modal .mb .yes{background:var(--g500);color:var(--ink);border:1.3px solid var(--ink)}
+.modal .mb .no{background:var(--card);border:1.3px solid var(--ink)}
 </style>
 </head>
 <body>
 <div class="nav">
-  <button data-tab="today" class="on"><span class="ic">&#127947;</span>운동</button>
-  <button data-tab="diet"><span class="ic">&#127859;</span>식단</button>
-  <button data-tab="hist"><span class="ic">&#128203;</span>기록</button>
-  <button data-tab="prog"><span class="ic">&#128200;</span>진행</button>
-  <button data-tab="more"><span class="ic">&#9881;</span>설정</button>
+  <button data-tab="today" class="on">운동</button>
+  <button data-tab="diet">식단</button>
+  <button data-tab="hist">기록</button>
+  <button data-tab="prog">진행</button>
+  <button data-tab="more">설정</button>
 </div>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
@@ -217,6 +267,7 @@ function load(){ try{const s=JSON.parse(localStorage.getItem(KEY))||{}; s.logs=s
     }
     return s;}catch(e){return{logs:[],draft:null,body:[],act:[],diet:{},foods:FOODS_DEFAULT.slice(),foodsV:FOODS_VERSION,exV:EX_VERSION}} }
 function save(s){ try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){toast('저장 실패: 저장공간 확인')} }
+try{ const g=getComputedStyle(parent.document.documentElement).getPropertyValue('--grain'); if(g) document.documentElement.style.setProperty('--grain',g.trim()); }catch(e){}
 let S = load();
 // 요일에 맞는 세션 자동 선택 (일요일은 휴식 → 다음 레그 A를 미리 보여줌)
 function sessionForToday(){
