@@ -1789,6 +1789,7 @@ function render(){
   /* 건강(운동·식단)은 따로 만든 화면을 그대로 띄워 둠: 탭을 옮겨도 입력 중인 세트가 안 사라지게 */
   let hf=document.getElementById("healthFrame");
   if(t==="health"){
+    if(!hf || hf.hidden) try{ readHealth(); }catch(e){}
     if(!hf){ hf=document.createElement("iframe"); hf.id="healthFrame"; hf.title="건강"; hf.src="health.html"; document.body.appendChild(hf); }
     hf.hidden=false; app.innerHTML="";
     document.querySelectorAll("nav.tabs a").forEach(a=>{ if(a.dataset.tab===t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
@@ -3035,7 +3036,10 @@ window.onNativeHealth = function(str){
   if(r.stepsMissing || typeof r.sleepMinutes!=="number") S.health.hint=true;
   if(changed) saveDay(d);
   refreshBoard();
+  setTimeout(()=>{ const f=document.getElementById("healthFrame"); try{ f&&f.contentWindow&&f.contentWindow.onStepsUpdated&&f.contentWindow.onStepsUpdated(); }catch(e){} },300);
 };
+/* 인바디 사진 글자 인식 결과 → 건강 탭으로 */
+window.onNativeInbody = function(json){ const f=document.getElementById("healthFrame"); try{ f&&f.contentWindow&&f.contentWindow.onInbody&&f.contentWindow.onInbody(json); }catch(e){} };
 window.onNativeHealthPermission = function(ok){
   if(ok){ S.health.msg=""; toast("삼성헬스와 연결했어요"); readHealth(); }
   else toast("권한이 허용되지 않았어요. 헬스 커넥트 설정에서 걸음·수면 읽기를 켜 주세요.");

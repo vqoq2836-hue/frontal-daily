@@ -50,4 +50,6 @@ dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.health.connect:connect-client:1.1.0-alpha11")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // 인바디 사진 글자 인식 (한국어, 폰 안에서 처리)
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
 }

@@ -238,8 +238,9 @@ const EX_POOL = [{"name": "레그 프레스 (원판)", "target": "대퇴사두(�
 const KEY = 'frontal-v1:health';  /* 범키데일리 백업에 같이 들어가요 */
 const FOODS_VERSION = 7;
 const FOODS_DEFAULT = [{"name": "셀렉스 프로핏", "unit": "1병 350mL", "kcal": 210, "p": 45, "c": 4, "f": 1.3}, {"name": "미트리 볶음밥", "unit": "1봉 300g", "kcal": 475, "p": 30, "c": 64, "f": 11}, {"name": "셀렉스 딸기초코", "unit": "1팩 250mL", "kcal": 100, "p": 20, "c": 4, "f": 0.7}, {"name": "하림 닭안심 블랙페퍼", "unit": "150g", "kcal": 158, "p": 30, "c": 2, "f": 2.3}, {"name": "매일 그릭요거트", "unit": "150g", "kcal": 130, "p": 15, "c": 6, "f": 5}, {"name": "바나나", "unit": "80g", "kcal": 71, "p": 0.9, "c": 18.2, "f": 0.2}, {"name": "사과 반개", "unit": "50g", "kcal": 26, "p": 0.15, "c": 6.9, "f": 0.1}, {"name": "냉동 단호박", "unit": "100g", "kcal": 66, "p": 1.4, "c": 15, "f": 0.1}, {"name": "아몬드", "unit": "20g", "kcal": 116, "p": 4.2, "c": 4.4, "f": 10}, {"name": "블루베리", "unit": "40g", "kcal": 23, "p": 0.3, "c": 5.8, "f": 0.1}, {"name": "계란 2개", "unit": "2개", "kcal": 144, "p": 12.6, "c": 0.8, "f": 9.6}, {"name": "브로콜리", "unit": "70g", "kcal": 24, "p": 2, "c": 4.6, "f": 0.2, "v": 6}, {"name": "올리브유", "unit": "5g", "kcal": 45, "p": 0, "c": 0, "f": 5}, {"name": "크레아틴", "unit": "5g", "kcal": 0, "p": 0, "c": 0, "f": 0}, {"name": "얼큰 돼지국밥", "unit": "245g", "kcal": 480, "p": 49, "c": 16, "f": 25}, {"name": "파로밥", "unit": "190g", "kcal": 290, "p": 8, "c": 63, "f": 3.6}, {"name": "땅콩버터", "unit": "20g", "kcal": 120, "p": 5, "c": 4, "f": 10, "v": 3}, {"name": "종합견과류", "unit": "20g", "kcal": 125, "p": 3.5, "c": 5, "f": 11, "v": 3}, {"name": "햄버거 패티", "unit": "100g", "kcal": 270, "p": 16, "c": 4, "f": 21, "v": 4}, {"name": "고구마 (찐)", "unit": "100g", "kcal": 130, "p": 1.6, "c": 30, "f": 0.2, "v": 4}, {"name": "오이", "unit": "100g", "kcal": 15, "p": 0.7, "c": 3.6, "f": 0.1, "v": 4}, {"name": "방울토마토", "unit": "100g", "kcal": 18, "p": 0.9, "c": 4, "f": 0.2, "v": 4}, {"name": "닭다리살 팩", "unit": "200g", "kcal": 390, "p": 42, "c": 6, "f": 22, "v": 5}, {"name": "닭스테이크", "unit": "200g 1팩", "kcal": 390, "p": 42, "c": 6, "f": 22, "v": 6}, {"name": "위트빅스", "unit": "50g", "kcal": 177, "p": 6.2, "c": 34, "f": 0.9, "v": 6}, {"name": "파로밥 (130g)", "unit": "130g", "kcal": 198, "p": 5.5, "c": 43.1, "f": 2.5, "v": 7}, {"name": "계란 1개", "unit": "1개", "kcal": 72, "p": 6.3, "c": 0.4, "f": 4.8, "v": 6}, {"name": "저녁 소스", "unit": "맛술2·스테비아1.5·진간장1.5·쯔유1", "kcal": 66, "p": 1.8, "c": 14, "f": 0, "v": 6}];
-const KCAL_WD=1570, KCAL_SAT=2100, P_TARGET=140, F_MIN=46;
-const kcalGoal=d=>new Date(d+'T00:00').getDay()===6?KCAL_SAT:KCAL_WD;
+const KCAL_WD=1570, KCAL_SAT=2100, P_BASE=140, F_MIN=46;
+const kcalGoal=d=>(S.goals&&S.goals.kcal)||(new Date(d+'T00:00').getDay()===6?KCAL_SAT:KCAL_WD);
+const pTarget=()=>(S.goals&&S.goals.p)||P_BASE;
 const FIXED_DAY=['위트빅스','블루베리','매일 그릭요거트','닭스테이크','브로콜리','셀렉스 딸기초코','파로밥 (130g)','계란 1개','저녁 소스'];
 const EX_VERSION = 6;
 const EX_RENAME = [['사이드 레터럴 레이즈','사이드 레터럴 레이즈 (덤벨)'],['풀업','풀업 (어시스트 머신)'],['오버헤드 프레스','스미스머신 오버헤드 프레스']];
@@ -428,7 +429,7 @@ function bodyCard(){
       <div class="b" style="background:var(--acc);border-color:var(--acc)"><div class="v" style="color:#fff">${b&&b.weight?r1(Math.max(0,b.weight-GOAL_W)):'—'}${b&&b.weight?'<span style=\'font-size:12px\'>kg</span>':''}</div><div class="k" style="color:#fff;opacity:.85">목표까지</div></div>
     </div>
     <div class="tiny mut" style="text-align:center;margin-top:8px">기한 없음 · 목표 ${GOAL_W}kg · 골격근량 ${GOAL_SMM}kg 이상</div>
-    <button class="btn sec" id="goBody" style="margin-top:12px;font-size:13px;padding:10px">인바디 기록 입력 / 보기</button>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="ibPick" style="font-size:13px;padding:10px">📷 인바디 사진 분석</button><button class="btn sec" id="goBody" style="font-size:13px;padding:10px">기록·추천 보기</button></div>
   </div>`;
 }
 function viewToday(){
@@ -583,7 +584,7 @@ function viewDiet(){
   const list=todayDiet(); const t=dietTotals(list);
   const KT=kcalGoal(todayISO());
   const kpct=Math.min(Math.round(t.kcal/KT*100),100);
-  const ppct=Math.min(Math.round(t.p/P_TARGET*100),100);
+  const ppct=Math.min(Math.round(t.p/pTarget()*100),100);
   const fLow = t.f < F_MIN;
   // eaten list
   const eaten = list.length ? list.map((x,i)=>{
@@ -604,7 +605,7 @@ function viewDiet(){
       <div class="row sp"><h2>오늘 합계</h2><span class="badge ${t.kcal>KT?'':'ok'}">${Math.round(t.kcal)} / ${KT}kcal</span></div>
       <div class="prog" style="margin-top:10px"><div style="width:${kpct}%"></div></div>
       <div class="macros">
-        <div class="mac"><div class="mv">${r1(t.p)}<span class="mu">g</span></div><div class="mk">단백질</div><div class="mbar"><div style="width:${ppct}%;background:var(--ok)"></div></div><div class="mt2">목표 ${P_TARGET}</div></div>
+        <div class="mac"><div class="mv">${r1(t.p)}<span class="mu">g</span></div><div class="mk">단백질</div><div class="mbar"><div style="width:${ppct}%;background:var(--ok)"></div></div><div class="mt2">목표 ${pTarget()}</div></div>
         <div class="mac"><div class="mv">${r1(t.c)}<span class="mu">g</span></div><div class="mk">탄수화물</div><div class="mt2" style="margin-top:14px">&nbsp;</div></div>
         <div class="mac"><div class="mv" style="${fLow?'color:var(--acc)':''}">${r1(t.f)}<span class="mu">g</span></div><div class="mk">지방</div><div class="mt2" style="margin-top:14px;${fLow?'color:var(--acc)':''}">하한 ${F_MIN}</div></div>
       </div>
@@ -725,20 +726,20 @@ function actSection(){
   const wkKm=wk.reduce((a,x)=>a+(+x.km||0),0);
   const wkSteps=wk.reduce((a,x)=>a+(+x.steps||0),0);
   const avgSteps=wk.length?Math.round(wkSteps/wk.length):0;
-  const rows=hist.slice(0,6).map(x=>`<div class="log"><div><div class="small" style="font-weight:600">${fmtDate(x.date)}</div><div class="tiny mut">${x.km?'러닝 '+x.km+'km':'러닝 없음'}</div></div><div style="text-align:right"><div class="small" style="font-weight:700">${x.steps?(+x.steps).toLocaleString()+'걸음':'-'}</div><button class="vbtn" data-adel="${x.date}" style="margin-top:4px;background:var(--bg);color:var(--acc)">삭제</button></div></div>`).join('');
+  const rows=hist.slice(0,6).map(x=>`<div class="log"><div><div class="small" style="font-weight:600">${fmtDate(x.date)}</div><div class="tiny mut">${x.km?'러닝 '+x.km+'km':'러닝 없음'}</div></div><div style="text-align:right"><div class="small" style="font-weight:700">${x.steps?(+x.steps).toLocaleString()+'걸음':'-'}</div>${x.auto?'<div class="tiny mut">삼성헬스</div>':''}<button class="vbtn" data-adel="${x.date}" style="margin-top:4px;background:var(--bg);color:var(--acc)">삭제</button></div></div>`).join('');
   return `<div class="card">
     <div class="row sp" style="margin-bottom:10px"><h2>활동 기록</h2>${wk.length?`<span class="badge ${avgSteps>=STEP_GOAL?'ok':''}">7일 평균 ${avgSteps.toLocaleString()} / ${STEP_GOAL.toLocaleString()}걸음</span>`:`<span class="tiny mut">목표 ${STEP_GOAL.toLocaleString()}~20,000걸음</span>`}</div>
-    <div class="lbl" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><div>걸음 수</div><div>러닝 km</div></div>
+    <div class="lbl" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><div>걸음 수 (자동·고칠 때만)</div><div>러닝 km</div></div>
     <div class="setrow" style="grid-template-columns:1fr 1fr">
-      <input class="inp" id="asteps" inputmode="numeric" placeholder="예: 17000">
+      <input class="inp" id="asteps" inputmode="numeric" placeholder="자동">
       <input class="inp" id="akm" inputmode="decimal" placeholder="예: 5.0">
     </div>
     <button class="btn" id="asave" style="margin-top:4px;padding:11px;font-size:14px">오늘 활동 저장</button>
-    ${hist.length?`<div style="margin-top:12px">${rows}</div>`:'<div class="tiny mut" style="text-align:center;margin-top:12px">폰 건강 앱의 걸음 수를 보고 옮겨 적으세요.<br>하루 15,000~20,000걸음이 지금의 주 레버입니다.</div>'}
+    ${hist.length?`<div style="margin-top:12px">${rows}</div>`:'<div class="tiny mut" style="text-align:center;margin-top:12px">걸음 수는 범키데일리가 삼성헬스에서 자동으로 가져와요.<br>러닝 거리만 적으면 돼요.</div>'}
   </div>`;
 }
 function viewProg(){
-  if(!S.logs.length) return `<div class="hd"><h1>진행</h1></div><div class="wrap">${bodySection()}${actSection()}<div class="emp">운동 기록이 쌓이면<br>중량 변화 그래프도 여기 표시돼요.</div></div>`;
+  if(!S.logs.length) return `<div class="hd"><h1>진행</h1></div><div class="wrap">${ibCard()}${ibReport()}${bodySection()}${actSection()}<div class="emp">운동 기록이 쌓이면<br>중량 변화 그래프도 여기 표시돼요.</div></div>`;
   // stats
   const totSess=S.logs.length;
   const totVol=S.logs.reduce((a,l)=>a+l.ex.reduce((b,e)=>b+e.sets.reduce((c,s)=>c+(+s.w||0)*(+s.r||0),0),0),0);
@@ -755,6 +756,7 @@ function viewProg(){
   const bars=pts.slice(-8).map(p=>`<div class="bx"><div class="bar" style="height:${Math.max(p.w/maxW*100,4)}%"><span>${p.w}</span></div><div class="bl">${p.date.slice(5).replace('-','/')}</div></div>`).join('');
   return `<div class="hd"><h1>진행</h1><div class="sub">${wk>0&&wk<=8?wk+'주차 진행 중':'8주 프로그램'}</div></div>
     <div class="wrap">
+    ${ibCard()}${ibReport()}
     ${bodySection()}
     ${actSection()}
     <div class="stat">
@@ -772,11 +774,211 @@ function viewProg(){
     </div>`;
 }
 
+/* ===================== 인바디 사진 분석 + 1일1식(저녁) 추천 ===================== */
+const PROFILE={height:173, age:36, male:true, meal:'저녁'};
+let ibScan=null, ibImg=null, ibAi=null, ibBusy=false;
+const IB_FIELDS=[
+  {k:'weight', n:'체중', u:'kg', re:/^체\s*중(?!\s*(조절|관리))/, lo:35, hi:180},
+  {k:'smm', n:'골격근량', u:'kg', re:/골격\s*근\s*량/, lo:10, hi:70},
+  {k:'fatkg', n:'체지방량', u:'kg', re:/체\s*지방\s*량/, lo:1, hi:90},
+  {k:'fat', n:'체지방률', u:'%', re:/체\s*지방\s*률|PBF/i, lo:2, hi:65},
+  {k:'visceral', n:'내장지방레벨', u:'', re:/내장\s*지방/, lo:1, hi:30},
+  {k:'bmr', n:'기초대사량', u:'kcal', re:/기초\s*대사/, lo:800, hi:3500},
+];
+function ibNums(t){ return (String(t).replace(/,/g,'').match(/\d+(?:\.\d+)?/g)||[]).map(Number); }
+/* 글자 인식 결과(줄+위치)에서 항목별 숫자 찾기: 이름 오른쪽·같은 높이에 있는 숫자 중 범위에 맞는 것 */
+function ibParse(lines){
+  const out={};
+  IB_FIELDS.forEach(f=>{
+    const heads=lines.filter(l=>f.re.test(l.t.replace(/\s+/g,' ')));
+    for(const h of heads){
+      const own=ibNums(h.t.replace(f.re,'')).filter(v=>v>=f.lo&&v<=f.hi);
+      if(own.length){ out[f.k]=own[0]; break; }
+      const cy=h.y+h.h/2;
+      const cand=lines.filter(l=>l!==h && l.x>h.x+h.w*0.5 && Math.abs((l.y+l.h/2)-cy)<Math.max(h.h,l.h)*0.8)
+        .sort((a,b)=>a.x-b.x);
+      let v=null;
+      for(const c of cand){ const ns=ibNums(c.t).filter(n=>n>=f.lo&&n<=f.hi); if(ns.length){ v=ns[0]; break; } }
+      if(v!=null){ out[f.k]=v; break; }
+    }
+  });
+  if(out.weight&&out.fatkg&&!out.fat) out.fat=r1(out.fatkg/out.weight*100);
+  if(out.weight&&out.fat&&!out.fatkg) out.fatkg=r1(out.weight*out.fat/100);
+  return out;
+}
+window.onInbody=function(json){
+  ibBusy=false; let r={}; try{ r=JSON.parse(json); }catch(e){}
+  if(r.error){ toast(r.error==='cancel'?'사진 고르기를 취소했어요':'사진을 읽지 못했어요'); render(); return; }
+  ibImg=r.img||null; ibAi=null;
+  ibScan=ibParse(r.lines||[]);
+  const n=Object.keys(ibScan).length;
+  tab='prog'; render(); window.scrollTo(0,0);
+  toast(n?`${n}개 항목을 읽었어요 · 숫자를 확인해 주세요`:'숫자를 못 찾았어요 · 직접 적어 주세요');
+};
+function ibPick(){
+  const N=(window.parent&&parent.NativeApp)||window.NativeApp;
+  if(!N||!N.scanInbody){ toast('앱에서만 사진을 읽을 수 있어요'); ibScan={}; render(); return; }
+  ibBusy=true; render(); try{ N.scanInbody(); }catch(e){ ibBusy=false; toast('사진을 열지 못했어요'); render(); }
+}
+function prevBody(date){ return [...S.body].filter(x=>x.date<date).sort((a,b)=>a.date<b.date?1:-1)[0]||null; }
+
+/* 숫자 → 몸 상태 판단 + 운동·식단 추천 (정해 둔 기준) */
+function ibAnalyze(b){
+  const w=+b.weight, fat=+b.fat||0, smm=+b.smm||0, vis=+b.visceral||0;
+  const fatkg=+b.fatkg||(w*fat/100), ffm=w-fatkg;
+  const bmr=+b.bmr||Math.round(370+21.6*ffm);
+  const smmPct=smm&&w?smm/w*100:0;
+  const fatLv = fat>=25?'높음':fat>=20?'약간 높음':fat>=10?'적정':'낮음';
+  const smmLv = !smm?'':smmPct>=47?'충분':smmPct>=43?'보통':'부족';
+  let goal, gk;
+  if(fat>=20||vis>=10){ goal='체지방 줄이기 (근육은 지키면서)'; gk='cut'; }
+  else if(smmLv==='부족'){ goal='근육 늘리기'; gk='bulk'; }
+  else { goal='지금 몸 유지하며 선명하게'; gk='keep'; }
+  const tdee=Math.round(bmr*1.45/10)*10;
+  let kcal = gk==='cut'?tdee-450 : gk==='bulk'?tdee+200 : tdee-150;
+  kcal=Math.max(kcal, Math.round(bmr/10)*10);
+  const p=Math.round(w*(gk==='cut'?1.8:1.6)/5)*5;
+  const ex=[];
+  ex.push({t:'근력운동', d: gk==='bulk'?'주 5~6회 지금 루틴 유지 · 지난 기록보다 1회 더 또는 2.5kg 올리기':'주 4~6회 지금 루틴 유지 · 무게는 떨어뜨리지 않는 게 목표'});
+  if(gk==='cut') ex.push({t:'유산소', d: vis>=10?'주 4~5회 30~40분 · 경사 걷기·천국의 계단 (숨이 약간 찰 정도)':'주 3회 30분 · 경사 걷기·실내 자전거, 근력운동 뒤에'});
+  else ex.push({t:'유산소', d:'주 2회 20분 가볍게 · 회복을 해치지 않는 정도'});
+  ex.push({t:'걸음 수', d: gk==='cut'?'하루 10,000~15,000보 · 공복 시간에 걷기가 가장 쉬운 지방 소모':'하루 8,000보 이상'});
+  if(smm&&smmLv!=='충분') ex.push({t:'하체·등 비중 늘리기', d:'큰 근육(하체·등)이 골격근량을 가장 빨리 올려요 · 레그 데이 거르지 않기'});
+  return {w,fat,smm,vis,bmr,ffm:r1(ffm),smmPct:r1(smmPct),fatLv,smmLv,goal,gk,kcal,p,ex};
+}
+/* 저녁 한 끼 구성: 내 음식 목록에서 단백질부터 채우고 남는 칼로리를 탄수로 */
+function ibMeal(a){
+  const pick=n=>S.foods.find(f=>f.name===n);
+  const items=[]; const add=(n,q)=>{ const f=pick(n); if(f) items.push({...f,qty:q}); };
+  const shakeP=45; const mealP=Math.max(40,a.p-shakeP);
+  add('닭스테이크',1); add('계란 2개',1); add('매일 그릭요거트',1); add('브로콜리',1); add('올리브유',1);
+  let t=dietTotals(items);
+  if(t.p<mealP) add('하림 닭안심 블랙페퍼', Math.min(1,r1((mealP-t.p)/30)));
+  t=dietTotals(items);
+  const room=a.kcal-210-t.kcal; /* 210 = 운동 직후 단백질 음료 */
+  const rice=pick('파로밥 (130g)');
+  if(rice&&room>60) items.push({...rice,qty:Math.min(2,r1(room/rice.kcal))});
+  return items;
+}
+function ibCard(){
+  if(ibBusy) return `<div class="card"><h2>📷 인바디 사진 읽는 중…</h2><div class="tiny mut" style="margin-top:6px">사진에서 숫자를 찾고 있어요</div></div>`;
+  if(ibScan){
+    const rows=IB_FIELDS.map(f=>`<div class="row sp" style="margin-bottom:7px"><span class="small" style="flex:1">${f.n}${ibScan[f.k]==null?' <span class="tiny" style="color:var(--co)">못 읽음</span>':''}</span><input class="inp" id="ib_${f.k}" inputmode="decimal" value="${ibScan[f.k]??''}" style="width:96px"><span class="tiny mut" style="width:30px">${f.u}</span></div>`).join('');
+    return `<div class="card" style="box-shadow:4px 4px 0 var(--ye)">
+      <div class="row sp" style="margin-bottom:10px"><h2>읽은 숫자 확인</h2><button class="qbtn" id="ibCancel">✕</button></div>
+      <div class="tiny mut" style="margin-bottom:10px">사진과 다르면 고쳐 주세요. 체중·체지방률은 꼭 필요해요.</div>
+      ${rows}
+      <button class="btn" id="ibSave" style="margin-top:6px">이 숫자로 저장하고 분석</button></div>`;
+  }
+  return `<div class="card"><div class="row sp"><div><h2>📷 인바디 사진으로 분석</h2><div class="tiny mut" style="margin-top:3px">결과지를 찍어 올리면 숫자를 읽어 저장하고, 운동·저녁 한 끼를 추천해요</div></div></div>
+    <button class="btn" id="ibPick" style="margin-top:12px">인바디 사진 올리기</button></div>`;
+}
+function ibReport(){
+  const b=latestBody(); if(!b||!b.weight||!b.fat) return '';
+  const a=ibAnalyze(b), pv=prevBody(b.date), meal=ibMeal(a), mt=dietTotals(meal);
+  let delta='';
+  if(pv){ const dw=r1(b.weight-pv.weight), df=r1((b.fat||0)-(pv.fat||0)), ds=b.smm&&pv.smm?r1(b.smm-pv.smm):null;
+    const good=(ds==null||ds>=0)&&df<=0;
+    delta=`<div class="note" style="margin:10px 0 0;background:${good?'var(--g50)':'var(--co3)'}">${fmtDate(pv.date)} 대비 체중 ${dw>0?'+':''}${dw}kg · 체지방 ${df>0?'+':''}${df}%p${ds!=null?` · 골격근 ${ds>0?'+':''}${ds}kg`:''}<br><b>${good?'잘 가고 있어요. 지금 방식 그대로!':ds!=null&&ds<0?'근육이 줄었어요. 단백질과 근력운동 무게를 먼저 챙기세요.':'체지방이 늘었어요. 저녁 탄수 양과 걸음 수를 점검해요.'}</b></div>`; }
+  const exs=a.ex.map(e=>`<div class="log"><div><div class="small" style="font-weight:700">${e.t}</div><div class="tiny mut">${e.d}</div></div></div>`).join('');
+  const ml=meal.map(x=>`<div class="row sp" style="padding:5px 0"><span class="small">${x.name} <span class="mut">${qtyLabel(x,x.qty)}</span></span><span class="tiny mut">${Math.round(x.kcal*x.qty)}kcal · 단백질 ${r1(x.p*x.qty)}g</span></div>`).join('');
+  const goals=S.goals||{};
+  const same=goals.kcal===a.kcal&&goals.p===a.p;
+  return `<div class="card">
+    <div class="row sp" style="margin-bottom:10px"><h2>내 몸 분석</h2><span class="tiny mut">${fmtDate(b.date)} 인바디</span></div>
+    <div class="stat" style="margin-bottom:10px">
+      <div class="b"><div class="v">${a.fat}<span style="font-size:12px">%</span></div><div class="k">체지방 · ${a.fatLv}</div></div>
+      <div class="b"><div class="v">${a.smm||'—'}<span style="font-size:12px">${a.smm?'kg':''}</span></div><div class="k">골격근 ${a.smmLv?'· '+a.smmLv:''}</div></div>
+      <div class="b"><div class="v">${a.bmr}</div><div class="k">기초대사 kcal</div></div>
+    </div>
+    <div class="badge" style="font-size:13px;padding:5px 11px">목표: ${a.goal}</div>
+    ${delta}
+    <h2 style="margin:16px 0 4px">추천 운동</h2>${exs}
+    <h2 style="margin:16px 0 4px">1일1식(${PROFILE.meal}) 기준 하루 목표</h2>
+    <div class="small">하루 <b>${a.kcal}kcal</b> · 단백질 <b>${a.p}g</b> <span class="tiny mut">(기초대사 ${a.bmr} × 활동량, 기초대사 아래로는 안 내려가게)</span></div>
+    <div class="tiny mut" style="margin-top:6px">한 끼로 단백질 ${a.p}g을 다 채우긴 어려워요. 운동 직후 단백질 음료(셀렉스 프로핏 45g) 하나를 더하면 저녁 한 끼 부담이 줄어요.</div>
+    ${same?'<div class="tiny" style="margin-top:8px;color:var(--g700);font-weight:700">✓ 식단 탭 목표에 반영돼 있어요</div>':`<button class="btn sec" id="ibGoal" style="margin-top:10px;padding:10px;font-size:13px">식단 탭 목표를 ${a.kcal}kcal · ${a.p}g으로 바꾸기</button>`}
+    <h2 style="margin:16px 0 4px">추천 저녁 한 끼</h2>
+    ${ml}
+    <div class="row sp" style="margin-top:6px;padding-top:8px;border-top:1.2px dashed var(--line)"><b class="small">합계</b><b class="small">${Math.round(mt.kcal)}kcal · 단백질 ${r1(mt.p)}g</b></div>
+    ${a.kcal-210-mt.kcal>80?`<div class="tiny mut" style="margin-top:4px">+ 운동 직후 단백질 음료 210kcal · 남는 ${Math.round(a.kcal-210-mt.kcal)}kcal은 과일·견과류나 좋아하는 음식으로 채워도 돼요</div>`:''}
+    <button class="btn" id="ibMealAdd" style="margin-top:10px;padding:11px;font-size:14px">이 한 끼 오늘 식단에 담기</button>
+    ${ibAiBlock()}
+    <div class="tiny mut" style="margin-top:10px">정해 둔 기준으로 낸 참고용 추천이에요. 몸에 이상이 있으면 전문가와 상의하세요.</div>
+  </div>`;
+}
+/* ---- AI로 자세히 (원할 때만, Claude API 키 필요) ---- */
+const AI_KEY='health-ai-key'; /* 백업에는 안 들어가게 앞머리 없이 */
+function aiKey(){ try{ return localStorage.getItem(AI_KEY)||''; }catch(e){ return ''; } }
+function ibAiBlock(){
+  if(ibAi&&ibAi.loading) return `<div class="note" style="margin-top:14px">🤖 AI가 사진을 보고 분석하는 중… (10~30초)</div>`;
+  if(ibAi&&ibAi.text) return `<div class="card" style="margin:14px 0 0;box-shadow:3px 3px 0 var(--ye)"><h2 style="margin-bottom:6px">🤖 AI 자세한 분석</h2><div class="small" style="white-space:pre-wrap;line-height:1.6">${ibAi.text.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</div></div>`;
+  if(ibAi&&ibAi.err) return `<div class="note" style="margin-top:14px">AI 분석 실패: ${ibAi.err}</div>`;
+  if(!ibImg) return `<div class="tiny mut" style="margin-top:12px">🤖 AI 자세한 분석은 인바디 사진을 올린 직후에 쓸 수 있어요${aiKey()?'':' (설정에서 API 키 입력)'}.</div>`;
+  if(!aiKey()) return `<div class="tiny mut" style="margin-top:12px">🤖 AI 자세한 분석을 쓰려면 설정 탭에 Claude API 키를 넣어 주세요.</div>`;
+  return `<button class="btn sec" id="ibAi" style="margin-top:12px;padding:11px;font-size:14px">🤖 AI로 자세히 분석 (사진 포함 · 한 번에 수십 원)</button>`;
+}
+async function ibAiRun(){
+  const b=latestBody(), a=ibAnalyze(b);
+  ibAi={loading:true}; render();
+  const recent=Object.keys(S.diet).sort().slice(-7).map(d=>{const t=dietTotals(S.diet[d]);return `${d}: ${Math.round(t.kcal)}kcal 단백질 ${Math.round(t.p)}g`;}).join('\n');
+  const logs=S.logs.slice(-8).map(l=>`${l.date} ${l.name}`).join(', ');
+  const prompt=`한국어로 답해. 이 인바디 결과지 사진을 보고 분석해 줘.
+사람: 남성 ${PROFILE.age}세, 키 ${PROFILE.height}cm. 요즘 1일1식(${PROFILE.meal} 한 끼)을 해. 오후에 PPL 분할 근력운동(주 6일)을 해.
+앱이 읽은 숫자: ${JSON.stringify(b)}
+최근 식단: \n${recent||'기록 없음'}
+최근 운동: ${logs||'기록 없음'}
+다음 순서로 짧고 구체적으로, 마크다운 기호 없이 써:
+1) 한 줄 요약 2) 사진에서 눈에 띄는 점(부위별 근육·좌우 균형·체수분 등 숫자로) 3) 이번 달 운동 추천 4가지 4) 1일1식 저녁 한 끼 예시 2가지(재료와 양, 칼로리·단백질) 5) 조심할 점 2가지`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1600,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:ibImg}},{type:'text',text:prompt}]}]})});
+    const j=await res.json();
+    if(!res.ok) throw new Error((j.error&&j.error.message)||('HTTP '+res.status));
+    ibAi={text:(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim()};
+  }catch(e){ ibAi={err:String(e.message||e).slice(0,140)}; }
+  render();
+}
+function ibBind(){
+  const pk=document.getElementById('ibPick'); if(pk) pk.onclick=ibPick;
+  const cc=document.getElementById('ibCancel'); if(cc) cc.onclick=()=>{ ibScan=null; render(); };
+  const sv=document.getElementById('ibSave'); if(sv) sv.onclick=()=>{
+    const g=k=>{ const v=parseFloat((document.getElementById('ib_'+k)||{}).value); return isNaN(v)?null:v; };
+    const w=g('weight'), f=g('fat');
+    if(!w||!f){ toast('체중과 체지방률은 꼭 적어 주세요'); return; }
+    const rec={date:todayISO(), weight:w, fat:f, src:'photo'};
+    ['smm','fatkg','visceral','bmr'].forEach(k=>{ const v=g(k); if(v!=null) rec[k]=v; });
+    S.body=S.body.filter(x=>x.date!==rec.date); S.body.push(rec); save(S);
+    ibScan=null; render(); window.scrollTo(0,0); toast('인바디 저장 · 분석했어요');
+  };
+  const gl=document.getElementById('ibGoal'); if(gl) gl.onclick=()=>{ const a=ibAnalyze(latestBody()); S.goals={kcal:a.kcal,p:a.p}; save(S); render(); toast('식단 목표를 바꿨어요'); };
+  const ma=document.getElementById('ibMealAdd'); if(ma) ma.onclick=()=>{ const list=todayDiet(); ibMeal(ibAnalyze(latestBody())).forEach(x=>{ const e=list.find(y=>y.name===x.name); if(e) e.qty=r1((e.qty||1)+x.qty); else list.push({...x}); }); save(S); render(); toast('저녁 한 끼를 담았어요'); };
+  const ai=document.getElementById('ibAi'); if(ai) ai.onclick=ibAiRun;
+  const ks=document.getElementById('aiKeySave'); if(ks) ks.onclick=()=>{ const v=document.getElementById('aiKeyIn').value.trim(); if(v.startsWith('•')){ toast('바뀐 게 없어요'); return; } try{ if(v) localStorage.setItem(AI_KEY,v); else localStorage.removeItem(AI_KEY);}catch(e){} render(); toast(v?'API 키를 저장했어요':'API 키를 지웠어요'); };
+}
+/* ---- 걸음 수: 범키데일리가 삼성헬스에서 읽어 둔 값을 그대로 ---- */
+function syncSteps(){
+  let ch=false; S.act=S.act||[];
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k.indexOf('frontal-v1:days/')!==0) continue;
+    const v=JSON.parse(localStorage.getItem(k)); if(!v||!v.date||typeof v.steps!=='number') continue;
+    const j=S.act.findIndex(x=>x.date===v.date);
+    if(j<0){ S.act.push({date:v.date,steps:v.steps,km:0,auto:true}); ch=true; }
+    else if(S.act[j].steps!==v.steps){ S.act[j].steps=v.steps; S.act[j].auto=true; ch=true; } } }catch(e){}
+  if(ch) save(S); return ch;
+}
+window.onStepsUpdated=function(){ if(syncSteps()&&(tab==='prog'||tab==='today')) render(); };
+
 function viewMore(){
   return `<div class="hd"><h1>설정</h1></div><div class="wrap">
     <div class="card">
       <h2 style="margin-bottom:4px">데이터 백업</h2>
       <div class="small sub">운동·식단 기록은 범키데일리 백업(기록 탭 → 백업)에 같이 저장돼요.</div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:4px">🤖 AI 인바디 분석 (선택)</h2>
+      <div class="small sub" style="margin-bottom:10px">Claude API 키를 넣으면 인바디 사진을 AI가 직접 보고 자세히 분석해요. 쓸 때마다 요금이 나가요(한 번에 수십 원). 키는 이 폰에만 저장되고 백업 파일에는 안 들어가요.</div>
+      <input class="inp" id="aiKeyIn" type="password" placeholder="sk-ant-..." value="${aiKey()?'••••••••':''}" style="text-align:left;margin-bottom:8px" onfocus="if(this.value.startsWith('•'))this.value=''">
+      <button class="btn sec" id="aiKeySave" style="padding:10px;font-size:13px">${aiKey()?'키 바꾸기 / 지우기(비우고 저장)':'키 저장'}</button>
     </div>
     <div class="card">
       <h2 style="margin-bottom:4px">프로그램</h2>
@@ -866,7 +1068,7 @@ function bind(){
     const st=document.getElementById('asteps').value.trim(), km=document.getElementById('akm').value.trim();
     if(!st&&!km){toast('걸음 수나 러닝 거리를 입력하세요');return;}
     S.act=S.act||[]; const t=todayISO(); const i=S.act.findIndex(x=>x.date===t);
-    const rec={date:t,steps:st?+st:0,km:km?+km:0};
+    const rec={date:t,steps:st?+st:(i>=0?S.act[i].steps:0),km:km?+km:(i>=0?S.act[i].km:0),auto:!st&&i>=0&&S.act[i].auto};
     if(i>=0) S.act[i]=rec; else S.act.push(rec);
     save(S); render(); toast('활동 기록 저장됨');
   };
@@ -885,6 +1087,7 @@ function bind(){
       save(S); render(); toast(n?`고정식단 ${n}개 담김`:'이미 다 담겨 있어요'); }; }
   document.querySelectorAll('[data-drm]').forEach(b=>b.onclick=()=>{ const list=todayDiet(); list.splice(+b.dataset.drm,1); save(S); render(); toast('삭제됨'); });
   const af=document.getElementById('addFood'); if(af)af.onclick=addFoodFlow;
+  ibBind();
   { const q=document.getElementById('fsQ'); if(q) q.oninput=()=>{ fsQ=q.value; fsRefresh(); }; fsBind(); }
   document.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{histTab=b.dataset.ht;render();window.scrollTo(0,0);});
   document.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{histFilter=b.dataset.hf;render();window.scrollTo(0,0);});
@@ -1001,6 +1204,8 @@ function doImport(e){
 setInterval(()=>{ if(checkDate()&&tab==='today') render(); },60000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&checkDate()&&tab==='today') render(); });
 window.addEventListener('focus',()=>{ if(checkDate()&&tab==='today') render(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) window.onStepsUpdated(); });
+syncSteps();
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab; if(b.dataset.tab==='today')showPicker=true; render();});
 render();
 </script>

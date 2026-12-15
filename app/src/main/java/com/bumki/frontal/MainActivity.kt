@@ -63,6 +63,12 @@ class MainActivity : ComponentActivity() {
             js("window.onNativeBackup && window.onNativeBackup(" + JSONObject.quote(text) + ")")
         }
 
+    /** 인바디 결과지 사진 고르기 → 글자 인식 → 건강 탭으로 */
+    private val inbodyPicker =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            InbodyScan.run(this, uri) { json -> js("window.onNativeInbody && window.onNativeInbody(" + JSONObject.quote(json) + ")") }
+        }
+
     /** 음성 인식 결과를 돌려줄 JS 함수 이름 (일정 넣기 = onNativeVoice, 밤 영어 = onNativeEngVoice) */
     private var voiceCb = "onNativeVoice"
 
@@ -457,6 +463,12 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun shareFile(name: String, mime: String, content: String): Boolean =
             Backup.share(this@MainActivity, name, mime, content)
+
+        /** 인바디 결과지 사진 고르기(갤러리·카메라) */
+        @JavascriptInterface
+        fun scanInbody() {
+            runOnUiThread { runCatching { inbodyPicker.launch("image/*") } }
+        }
 
         /** 복원할 백업 파일 고르기 */
         @JavascriptInterface
