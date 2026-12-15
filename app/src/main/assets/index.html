@@ -2054,7 +2054,8 @@ const MONEY_CATS = [
   {id:"life",   name:"생활·공과금", icon:"🏠", color:"#C9A85C", kw:["관리비","전기","가스","수도","보험","세탁","미용","헤어","이발","네일","공과금","국세","지방세","도시가스","한전"]},
   {id:"edu",    name:"교육·책",     icon:"📚", color:"#5FB3B3", kw:["교보","예스24","YES24","알라딘","영풍","서점","학원","대학교","대학원","등록금","클래스101","인프런","유데미"]},
   {id:"culture", name:"문화·여가", icon:"🎬", color:"#F2BE4A", kw:["CGV","메가박스","롯데시네마","씨네","영화","극장","공연","콘서트","뮤지컬","연극","전시","미술관","박물관","티켓","인터파크","티켓링크","멜론티켓","예스24티켓","야놀자","여기어때","에어비앤비","AIRBNB","AGODA","아고다","호텔","리조트","펜션","숙박","캠핑","글램핑","대한항공","아시아나","제주항공","진에어","티웨이","에어부산","항공","여행","투어","골프","골프존","스크린골프","볼링","당구","노래방","코인노래","PC방","피씨방","방탈출","에버랜드","롯데월드","테마파크","워터파크","스파","찜질","STEAM","스팀","닌텐도","NINTENDO","플레이스테이션","PLAYSTATION"]},
-  {id:"social", name:"모임·경조사", icon:"🎁", color:"#D98FC6", kw:["축의","부의","경조","선물","꽃","플라워"]},
+  {id:"social", name:"모임·회식", icon:"🥂", color:"#D98FC6", kw:["회식","모임"]},
+  {id:"gift",   name:"경조사·선물", icon:"💐", color:"#E46F9A", kw:["축의","축하","부의","조의","경조","결혼","돌잔치","장례","선물","꽃","플라워","기프티콘","카카오톡 선물하기","선물하기"]},
   {id:"biz",    name:"부업 지출",   icon:"🎥", color:"#4FA3C7", kw:[]},
   {id:"transfer", name:"이체·송금", icon:"🔁", color:"#9AA3AE", kw:["이체","송금","카카오페이","토스","TOSS"]},
   {id:"etc",    name:"기타",       icon:"🧾", color:"#8C8C99", kw:[]}
@@ -2211,6 +2212,23 @@ async function moneyLoad(){
       else keep.push(x);
     }
     M.meta.review=keep; M.meta.catv=CATV; moneySaveMeta();
+  }
+  /* 2026-12-15 '경조사·선물' 항목 분리 + '어떤 항목인지 골라 주세요' 대기 건은 바로 기록 */
+  if((M.meta.giftv||1)<2){
+    const GIFT=MONEY_CATS.find(c=>c.id==="gift").kw.map(k=>k.toUpperCase());
+    const isGift=t=>{ const h=(String(t.merchant||"")+" "+String(t.body||"")).toUpperCase(); return GIFT.some(k=>h.includes(k)); };
+    let g=0, r=0;
+    for(const [ym,m] of Object.entries(M.months)){ let ch=false; for(const t of m.tx){ if(t.type==="out"&&t.cat==="social"&&isGift(t)){ t.cat="gift"; ch=true; g++; } } if(ch) moneySaveMonth(ym); }
+    for(const [k,v] of Object.entries(M.meta.rules||{})) if(v&&v.cat==="social"&&isGift({merchant:k})) v.cat="gift";
+    const keep=[];
+    for(const x of (M.meta.review||[])){
+      if(x.tx&&x.tx.cat==="social") x.tx.cat="gift";
+      const onlyCat=x.reasons.length===1&&/항목/.test(x.reasons[0]);
+      if(onlyCat && !x.ask){ const ym=ymOf(x.tx.date); await moneyLoadMonth(ym); M.months[ym].tx.push(x.tx); moneySaveMonth(ym); r++; }
+      else { x.reasons=x.reasons.filter(z=>!/어떤 항목인지/.test(z)); if(x.reasons.length||x.ask) keep.push(x); else { const ym=ymOf(x.tx.date); await moneyLoadMonth(ym); M.months[ym].tx.push(x.tx); moneySaveMonth(ym); r++; } }
+    }
+    M.meta.review=keep; M.meta.giftv=2; moneySaveMeta();
+    if(g||r) setTimeout(()=>toast((g?"선물·경조사 "+g+"건을 새 항목으로 옮겼어요":"")+(g&&r?" · ":"")+(r?"항목 확인 대기 "+r+"건을 바로 기록했어요":"")),2400);
   }
   /* 입금을 지출로 잘못 읽은 자동 기록 바로잡기: 저장해 둔 원문 문자로 다시 판단 (직접 수입/지출을 바꾼 건 그대로) */
   if((M.meta.dirv||1)<2){
@@ -2372,7 +2390,7 @@ async function moneyIngest(arr, label){
     const cat=guessCat(p, M.meta.rules), rule=M.meta.rules[p.merchant]||{};
     const reasons=moneyJudge(s,p);
     if(dup==="similar") reasons.push("비슷한 시각에 같은 금액이 이미 기록돼 있어요");
-    if(cat==="etc" || cat==="inetc") reasons.push("어떤 항목인지 골라 주세요");
+    /* 항목을 몰라도 묻지 않고 '기타'로 바로 기록 (나중에 눌러서 바꾸면 그 가게는 다음부터 그 항목) */
     /* 택시 결제·환불은 확인 없이 넣고 바로 선결제 정리(최종 결제만 남김) */
     const isTaxi=moneyIsTaxi({merchant:p.merchant, body:s.body}); if(isTaxi) reasons.length=0;
     let ask=null;
@@ -2531,7 +2549,7 @@ function moneyFixedList(){
   const seen={};
   for(const ym of hist) for(const t of M.months[ym].tx){
     if(t.type!=="out"||t.amount<=0||t.excluded||t.cat==="biz"||t.manual) continue;
-    if(["food","cafe","mart","shop","culture","social"].includes(t.cat)) continue;
+    if(["food","cafe","mart","shop","culture","social","gift"].includes(t.cat)) continue;
     const k=moneyFixKey(t); (seen[k]=seen[k]||[]).push(t); }
   const out={};
   for(const [k,arr] of Object.entries(seen)){
@@ -2873,7 +2891,7 @@ function josa(w,a,b){ const ch=String(w||"").replace(/[^가-힣]/g,"").slice(-1)
 function moneyIsLiving(t){ return t.type==="out" && !t.excluded && t.cat!=="transfer" && t.cat!=="biz"; }
 /* 무지출 데이는 '선택 지출'만 봄: 외식·카페·장보기·쇼핑·문화·모임·기타.
    공과금·통신·교통·의료·교육·이체, 자동납부는 피할 수 없는 돈이라 빼요 */
-const FREE_CATS=new Set(["food","cafe","mart","shop","culture","social","etc"]);
+const FREE_CATS=new Set(["food","cafe","mart","shop","culture","social","gift","etc"]);
 function moneyIsFree(t){ return moneyIsLiving(t) && FREE_CATS.has(t.cat||"etc") && !/자동납부/.test(String(t.body||"")+String(t.merchant||"")); }
 function moneyDayFree(d){ const m=S.money.months[ymOf(d)]; return m?m.tx.filter(t=>moneyIsFree(t)&&t.date===d).reduce((s,t)=>s+t.amount,0):0; }
 function moneyDayOut(d){ const m=S.money.months[ymOf(d)]; return m?m.tx.filter(t=>moneyIsLiving(t)&&t.date===d).reduce((s,t)=>s+t.amount,0):0; }
