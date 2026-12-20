@@ -1,112 +1,7 @@
 {
  "version": 1,
- "updated": "2026-12-13T19:46:04+09:00",
+ "updated": "2026-12-20T19:47:02+09:00",
  "days": {
-  "2026-11-22": {
-   "advice": "결정이 어려우면\n내일의 나에게 물어보자",
-   "eng": {
-    "c": {
-     "en": "Who can tell me the answer in English?",
-     "ko": "영어로 답을 말해 볼 사람?",
-     "alt": "Can you say it in English?"
-    },
-    "l": {
-     "en": "Does this have nuts in it?",
-     "ko": "이거 견과류 들어 있어요?",
-     "alt": "I'm allergic to peanuts."
-    }
-   }
-  },
-  "2026-11-23": {
-   "advice": "쉬는 것도\n계획에 넣어야 쉰다",
-   "eng": {
-    "c": {
-     "en": "Take turns reading with your partner.",
-     "ko": "짝과 번갈아 읽어요.",
-     "alt": "Switch roles with your partner."
-    },
-    "l": {
-     "en": "Can I get some water, please?",
-     "ko": "물 좀 주시겠어요?",
-     "alt": "Could we get some more napkins?"
-    }
-   }
-  },
-  "2026-11-24": {
-   "advice": "돈은 쓰기 전에\n하루만 기다려 보자",
-   "eng": {
-    "c": {
-     "en": "Keep your voice down, please.",
-     "ko": "목소리를 조금 낮춰 주세요.",
-     "alt": "Use a quiet voice, please."
-    },
-    "l": {
-     "en": "I think there's a mistake on the bill.",
-     "ko": "계산서가 잘못된 것 같아요.",
-     "alt": "I didn't order this."
-    }
-   }
-  },
-  "2026-11-25": {
-   "advice": "어려운 일은\n기운 있는 오전에 하자",
-   "eng": {
-    "c": {
-     "en": "Raise your hand and wait to be called on.",
-     "ko": "손 들고 이름 부를 때까지 기다려요.",
-     "alt": "Please don't call out."
-    },
-    "l": {
-     "en": "How's the weather there?",
-     "ko": "거기 날씨 어때요?",
-     "alt": "It's freezing today."
-    }
-   }
-  },
-  "2026-11-26": {
-   "advice": "작게 약속하고\n반드시 지키자",
-   "eng": {
-    "c": {
-     "en": "Let me know when you're done.",
-     "ko": "다 하면 알려 줘요.",
-     "alt": "Who finished first?"
-    },
-    "l": {
-     "en": "Sorry for the late reply.",
-     "ko": "답장이 늦어서 미안해요.",
-     "alt": "I've been meaning to call you."
-    }
-   }
-  },
-  "2026-11-27": {
-   "advice": "듣는 사람이\n대화를 이끈다",
-   "eng": {
-    "c": {
-     "en": "Put your pencils down.",
-     "ko": "연필 내려놓으세요.",
-     "alt": "Close your books, please."
-    },
-    "l": {
-     "en": "Could you keep an eye on my bag?",
-     "ko": "제 가방 좀 봐 주실래요?",
-     "alt": "I'll be right back."
-    }
-   }
-  },
-  "2026-11-28": {
-   "advice": "끝낸 일을 세면\n힘이 난다",
-   "eng": {
-    "c": {
-     "en": "Great teamwork, everyone!",
-     "ko": "모두 협동 정말 잘했어요!",
-     "alt": "Your group did a great job."
-    },
-    "l": {
-     "en": "It's my first time here.",
-     "ko": "여기 처음 와 봐요.",
-     "alt": "Have you been here before?"
-    }
-   }
-  },
   "2026-11-29": {
    "advice": "실수는 기록하고\n자책은 내려놓자",
    "eng": {
@@ -539,6 +434,111 @@
      "en": "Can I leave my luggage here?",
      "ko": "짐 여기 맡겨도 돼요?",
      "alt": "Can you store my bags until three?"
+    }
+   }
+  },
+  "2026-12-28": {
+   "advice": "바쁜 주일수록\n아침 루틴은 그대로 두자",
+   "eng": {
+    "c": {
+     "en": "Clear your desk except for a pencil.",
+     "ko": "연필 하나만 남기고 책상 위를 치워요.",
+     "alt": "Put everything away except your pencil."
+    },
+    "l": {
+     "en": "Do you know if this place takes reservations?",
+     "ko": "여기 예약 받는지 아세요?",
+     "alt": "Do we need a reservation?"
+    }
+   }
+  },
+  "2026-12-29": {
+   "advice": "급하지 않은 연락은\n퇴근 후엔 내일로 넘기자",
+   "eng": {
+    "c": {
+     "en": "Let's vote by raising our hands.",
+     "ko": "손 들어서 투표해 봐요.",
+     "alt": "Hands up if you pick the first one."
+    },
+    "l": {
+     "en": "How was your trip?",
+     "ko": "여행 어땠어요?",
+     "alt": "Did you have a good flight?"
+    }
+   }
+  },
+  "2026-12-30": {
+   "advice": "한 해의 끝자락에도\n오늘 할 일은 딱 세 개만",
+   "eng": {
+    "c": {
+     "en": "Look at the picture and guess what happens next.",
+     "ko": "그림 보고 다음에 무슨 일이 일어날지 맞혀 봐요.",
+     "alt": "What do you think will happen next?"
+    },
+    "l": {
+     "en": "Could you write that down for me?",
+     "ko": "그거 좀 적어 주실래요?",
+     "alt": "Could you type it on my phone?"
+    }
+   }
+  },
+  "2026-12-31": {
+   "advice": "올해의 마지막 날엔\n나에게 수고했다고 말하자",
+   "eng": {
+    "c": {
+     "en": "Let's share one thing you learned this year.",
+     "ko": "올해 배운 것 하나씩 말해 봐요.",
+     "alt": "What was your favorite lesson this year?"
+    },
+    "l": {
+     "en": "Are you doing anything for New Year's Eve?",
+     "ko": "새해 전날 밤에 뭐 해요?",
+     "alt": "Where are you watching the countdown?"
+    }
+   }
+  },
+  "2027-01-01": {
+   "advice": "새해 첫날은\n잘 자고 잘 먹는 것으로 충분하다",
+   "eng": {
+    "c": {
+     "en": "Use your own words to explain it.",
+     "ko": "자기 말로 설명해 봐요.",
+     "alt": "Can you put that in your own words?"
+    },
+    "l": {
+     "en": "Happy New Year! Wishing you all the best.",
+     "ko": "새해 복 많이 받으세요! 좋은 일만 가득하길.",
+     "alt": "Have a happy and healthy new year!"
+    }
+   }
+  },
+  "2027-01-02": {
+   "advice": "주말 아침엔 알람 대신\n햇빛에 눈을 뜨자",
+   "eng": {
+    "c": {
+     "en": "Stack your chairs on your desks, please.",
+     "ko": "의자를 책상 위에 올려 주세요.",
+     "alt": "Put your chairs up, please."
+    },
+    "l": {
+     "en": "Is there a good place for breakfast nearby?",
+     "ko": "근처에 아침 먹기 좋은 곳 있어요?",
+     "alt": "Where do locals usually eat?"
+    }
+   }
+  },
+  "2027-01-03": {
+   "advice": "다음 주 걱정은\n월요일 아침의 나에게 맡기자",
+   "eng": {
+    "c": {
+     "en": "Write three sentences about your vacation.",
+     "ko": "방학에 대해 세 문장 써 봐요.",
+     "alt": "Tell us one thing you did over the break."
+    },
+    "l": {
+     "en": "What's the best way to get downtown?",
+     "ko": "시내로 가려면 어떻게 가는 게 제일 좋아요?",
+     "alt": "Is it faster to take the subway?"
     }
    }
   }
