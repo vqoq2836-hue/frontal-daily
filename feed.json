@@ -1,112 +1,7 @@
 {
  "version": 1,
- "updated": "2026-12-20T19:47:02+09:00",
+ "updated": "2026-12-27T19:46:51+09:00",
  "days": {
-  "2026-11-29": {
-   "advice": "실수는 기록하고\n자책은 내려놓자",
-   "eng": {
-    "c": {
-     "en": "Can you explain how you got that answer?",
-     "ko": "그 답이 어떻게 나왔는지 설명해 볼래요?",
-     "alt": "Show us your thinking."
-    },
-    "l": {
-     "en": "Have you tried Korean food?",
-     "ko": "한국 음식 먹어 봤어요?",
-     "alt": "You should try bibimbap."
-    }
-   }
-  },
-  "2026-11-30": {
-   "advice": "폰을 내려놓으면\n하루가 길어진다",
-   "eng": {
-    "c": {
-     "en": "We'll continue this tomorrow.",
-     "ko": "이건 내일 이어서 해요.",
-     "alt": "Let's finish this next time."
-    },
-    "l": {
-     "en": "What do you usually do on weekends?",
-     "ko": "주말엔 보통 뭐 해요?",
-     "alt": "I usually play golf on weekends."
-    }
-   }
-  },
-  "2026-12-01": {
-   "advice": "좋은 습관은\n쉬운 자리에 둔다",
-   "eng": {
-    "c": {
-     "en": "Make a circle, please.",
-     "ko": "동그랗게 둘러앉아요.",
-     "alt": "Move your desks together."
-    },
-    "l": {
-     "en": "Let me get back to you on that.",
-     "ko": "그건 확인하고 다시 알려 드릴게요.",
-     "alt": "I'll text you later."
-    }
-   }
-  },
-  "2026-12-02": {
-   "advice": "오늘 못 한 일은\n내일 첫 일로 옮기자",
-   "eng": {
-    "c": {
-     "en": "Pick up any trash around your desk.",
-     "ko": "책상 주변 쓰레기 주워요.",
-     "alt": "Push in your chairs."
-    },
-    "l": {
-     "en": "Could you send me the details?",
-     "ko": "자세한 내용 보내 줄래요?",
-     "alt": "Can you text me the address?"
-    }
-   }
-  },
-  "2026-12-03": {
-   "advice": "몸이 먼저 움직이면\n마음이 따라온다",
-   "eng": {
-    "c": {
-     "en": "Who's on lunch duty today?",
-     "ko": "오늘 급식 당번 누구죠?",
-     "alt": "Who's in charge of the lights?"
-    },
-    "l": {
-     "en": "That's very kind of you.",
-     "ko": "정말 친절하시네요.",
-     "alt": "I really appreciate it."
-    }
-   }
-  },
-  "2026-12-04": {
-   "advice": "소중한 사람에게\n오늘의 한마디를 건네자",
-   "eng": {
-    "c": {
-     "en": "Take a deep breath and try again.",
-     "ko": "숨 한번 크게 쉬고 다시 해 봐요.",
-     "alt": "You can do it. Try once more."
-    },
-    "l": {
-     "en": "Let's grab a coffee sometime.",
-     "ko": "언제 커피 한잔해요.",
-     "alt": "Are you free next week?"
-    }
-   }
-  },
-  "2026-12-05": {
-   "advice": "토요일 오전엔\n약속을 하나만 잡자",
-   "eng": {
-    "c": {
-     "en": "Check the spelling of each word.",
-     "ko": "단어 철자를 하나씩 확인해요.",
-     "alt": "Read your sentence one more time."
-    },
-    "l": {
-     "en": "Where's the nearest bus stop?",
-     "ko": "제일 가까운 버스 정류장이 어디예요?",
-     "alt": "Which bus goes to the airport?"
-    }
-   }
-  },
   "2026-12-06": {
    "advice": "다음 주 할 일은\n일요일 저녁에 세 개만 적자",
    "eng": {
@@ -539,6 +434,111 @@
      "en": "What's the best way to get downtown?",
      "ko": "시내로 가려면 어떻게 가는 게 제일 좋아요?",
      "alt": "Is it faster to take the subway?"
+    }
+   }
+  },
+  "2027-01-04": {
+   "advice": "쉬고 돌아온 월요일엔\n어제보다 한 시간 일찍 자자",
+   "eng": {
+    "c": {
+     "en": "Let's warm up with a quick word game.",
+     "ko": "가볍게 낱말 게임으로 몸 풀어 봐요.",
+     "alt": "Let's start with a quick quiz."
+    },
+    "l": {
+     "en": "Do you have a room available tonight?",
+     "ko": "오늘 밤 빈방 있어요?",
+     "alt": "Do you have a room for two nights?"
+    }
+   }
+  },
+  "2027-01-05": {
+   "advice": "부족한 점을 말할 땐\n잘한 점 하나를 먼저",
+   "eng": {
+    "c": {
+     "en": "Raise your hand and wait until I call on you.",
+     "ko": "손 들고 선생님이 이름 부를 때까지 기다려요.",
+     "alt": "Please wait until I call your name."
+    },
+    "l": {
+     "en": "How do you usually get to work?",
+     "ko": "출근은 보통 어떻게 하세요?",
+     "alt": "Do you drive to work?"
+    }
+   }
+  },
+  "2027-01-06": {
+   "advice": "답장은 바로 말고\n정해 둔 시간에 몰아서 하자",
+   "eng": {
+    "c": {
+     "en": "Cut along the line and glue it here.",
+     "ko": "선을 따라 오려서 여기에 붙여요.",
+     "alt": "Glue the picture into your notebook."
+    },
+    "l": {
+     "en": "Is it okay to take pictures in here?",
+     "ko": "여기서 사진 찍어도 돼요?",
+     "alt": "Am I allowed to use flash here?"
+    }
+   }
+  },
+  "2027-01-07": {
+   "advice": "모든 일을 잘할 필요는 없다.\n중요한 일만 잘하자",
+   "eng": {
+    "c": {
+     "en": "Answer in a complete sentence, please.",
+     "ko": "완전한 문장으로 대답해 주세요.",
+     "alt": "Use a full sentence when you answer."
+    },
+    "l": {
+     "en": "What's the weather supposed to be like tomorrow?",
+     "ko": "내일 날씨는 어떻대요?",
+     "alt": "Do you think it'll rain today?"
+    }
+   }
+  },
+  "2027-01-08": {
+   "advice": "금요일 오후엔 다음 주 첫 할 일만\n적어 두고 퇴근하자",
+   "eng": {
+    "c": {
+     "en": "Who can tell me what this word means?",
+     "ko": "이 낱말이 무슨 뜻인지 말해 줄 사람?",
+     "alt": "Does anyone know the meaning of this word?"
+    },
+    "l": {
+     "en": "Could you keep an eye on my bag?",
+     "ko": "제 가방 좀 잠깐 봐 주실래요?",
+     "alt": "Could you watch my things for a second?"
+    }
+   }
+  },
+  "2027-01-09": {
+   "advice": "토요일엔 집안일보다\n늦은 아침을 먼저 누리자",
+   "eng": {
+    "c": {
+     "en": "Get out your colored pencils.",
+     "ko": "색연필 꺼내세요.",
+     "alt": "You can use crayons or markers."
+    },
+    "l": {
+     "en": "How long are you in town for?",
+     "ko": "여기 얼마나 머무세요?",
+     "alt": "When do you fly back home?"
+    }
+   }
+  },
+  "2027-01-10": {
+   "advice": "일요일 밤엔 화면 대신\n책 한 쪽으로 하루를 닫자",
+   "eng": {
+    "c": {
+     "en": "Hold up your answer so I can see it.",
+     "ko": "선생님이 볼 수 있게 답을 들어 보여요.",
+     "alt": "Show me your mini whiteboards."
+    },
+    "l": {
+     "en": "Is there a convenience store near here?",
+     "ko": "이 근처에 편의점 있어요?",
+     "alt": "Where can I buy a SIM card?"
     }
    }
   }
