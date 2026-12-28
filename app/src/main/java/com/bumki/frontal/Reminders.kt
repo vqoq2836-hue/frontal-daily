@@ -230,7 +230,22 @@ object Reminders {
     }
 
     /** 할 일마다 다음 알림 시각을 예약합니다. 오늘 이미 지났거나 했으면 내일 목록에서 찾습니다. */
+    /** 2026-12-28: 범키님 요청으로 루틴·할 일·꼭 할 일·월말 결산 알림을 모두 끔 (잠금화면 할 일 보드와 가계부는 그대로) */
+    const val ALARMS_OFF = true
+
     fun scheduleAll(ctx: Context) {
+        if (ALARMS_OFF) {
+            val zone = ZoneId.systemDefault()
+            val tomorrow = ZonedDateTime.now(zone).toLocalDate().plusDays(1)
+            setAlarm(ctx, tomorrow.atStartOfDay(zone).plusSeconds(30).toInstant().toEpochMilli(), alarmIntent(ctx, "board@midnight", 0, false))
+            runCatching {
+                val nm = NotificationManagerCompat.from(ctx)
+                for (x in items(ctx)) nm.cancel(notificationId(x.optString("id")))
+                nm.cancel(9100); nm.cancel(9300)
+            }
+            updateBoard(ctx)
+            return
+        }
         val zone = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zone)
         val todayDate = now.toLocalDate()
@@ -281,6 +296,7 @@ object Reminders {
     }
 
     fun scheduleNag(ctx: Context, id: String, nag: Int, minutes: Long = NAG_MINUTES) {
+        if (ALARMS_OFF) return
         val at = System.currentTimeMillis() + minutes * 60_000L
         setAlarm(ctx, at, alarmIntent(ctx, id, nag, true))
     }

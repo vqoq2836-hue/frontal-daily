@@ -20,6 +20,7 @@ class AlarmReceiver : BroadcastReceiver() {
             Reminders.ACTION_ALARM -> {
                 Reminders.updateBoard(ctx)
                 if (id.startsWith("board@")) { Reminders.scheduleAll(ctx); MissionWidget.updateAll(ctx); return }
+                if (Reminders.ALARMS_OFF) { runCatching { androidx.core.app.NotificationManagerCompat.from(ctx).cancel(Reminders.notificationId(id)) }; return }
                 if (id.startsWith("todo@")) { Reminders.showTodos(ctx); return }
                 if (id.startsWith("report@")) { Reminders.showReport(ctx); Reminders.scheduleAll(ctx); return }
                 val nag = intent.getIntExtra(Reminders.EXTRA_NAG, 0)
@@ -60,7 +61,7 @@ class AlarmReceiver : BroadcastReceiver() {
             }
             Reminders.ACTION_REPOST -> {
                 // 꼭 할 일 알림을 밀어서 지웠을 때: 아직 안 했으면 조용히 다시 띄움
-                Reminders.repostMust(ctx, id, intent.getIntExtra(Reminders.EXTRA_NAG, 0))
+                if (!Reminders.ALARMS_OFF) Reminders.repostMust(ctx, id, intent.getIntExtra(Reminders.EXTRA_NAG, 0))
             }
             Reminders.ACTION_SNOOZE -> {
                 // 직접 미룬 건 횟수에 세지 않고 10분 뒤 다시 알려 줘요
